@@ -59,7 +59,8 @@ public class AppFlowTest {
     public void navigateToSettingsAndRecipe() {
         try (ActivityScenario<MainActivity> ignored = ActivityScenario.launch(MainActivity.class)) {
             onView(withId(R.id.item_setting)).perform(click());
-            onView(withText(R.string.txt_menu_item_recipe)).perform(click());
+            // Category and preference share the title, so tap the unique summary
+            onView(withText(R.string.recipe_summary)).perform(click());
             onView(withId(R.id.ingredients_tv))
                     .check(matches(withText(context.getString(R.string.pancake_ingredients, 1))));
             onView(withId(R.id.increase)).perform(click());

@@ -159,25 +159,30 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
         Bitmap bitmap = getBitMapFromView(view1);
         imageButton.setVisibility(View.VISIBLE);
         floatingActionButton.setVisibility(View.VISIBLE);
-        try {
-            File cacheFile = new File(getApplicationContext().getCacheDir(), SCREENSHOT_PNG);
-            OutputStream outputStream = Files.newOutputStream(cacheFile.toPath());
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, outputStream);
-            outputStream.flush();
-            outputStream.close();
-        } catch (Exception ignored) {
-        }
+        File cacheFile = new File(getCacheDir(), SCREENSHOT_PNG);
+        String shareText = String.format(resources.getString(R.string.share_counter), counter);
+        String chooserTitle = resources.getString(R.string.share_with);
 
-        File imagePath = new File(getCacheDir().toURI());
-        File newFile = new File(imagePath, SCREENSHOT_PNG);
-        Uri contentUri = FileProvider.getUriForFile(MainActivity.this, getApplicationContext().getPackageName(), newFile);
-
-
-        Intent shareIntent = new Intent(Intent.ACTION_SEND);
-        shareIntent.setDataAndType(contentUri, getContentResolver().getType(contentUri));
-        shareIntent.putExtra(Intent.EXTRA_STREAM, contentUri);
-        shareIntent.putExtra(Intent.EXTRA_TEXT, String.format(resources.getString(R.string.share_counter), counter));
-        startActivity(Intent.createChooser(shareIntent, String.format(resources.getString(R.string.share_with))));
+        new Thread(() -> {
+            try (OutputStream outputStream = Files.newOutputStream(cacheFile.toPath())) {
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, outputStream);
+            } catch (Exception e) {
+                Log.e("MainActivity", "Could not write screenshot", e);
+                return;
+            }
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                Uri contentUri = FileProvider.getUriForFile(MainActivity.this, getPackageName(), cacheFile);
+                Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                shareIntent.setDataAndType(contentUri, getContentResolver().getType(contentUri));
+                shareIntent.putExtra(Intent.EXTRA_STREAM, contentUri);
+                shareIntent.putExtra(Intent.EXTRA_TEXT, shareText);
+                shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(Intent.createChooser(shareIntent, chooserTitle));
+            });
+        }).start();
     }
 
     private Bitmap getBitMapFromView(View view) {

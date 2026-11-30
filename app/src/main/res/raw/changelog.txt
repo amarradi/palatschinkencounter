@@ -1,7 +1,5 @@
-## [1.0.20] - 2024-08-13
+## [2.0] - 2026-11-30
 
-* Update, damit der Palatschinkencounter nicht aus dem PlayStore entfernt wird
-* Text zum geteilte Bilder in deutsch und englisch wurde angepasst
-* Das Changelog wurde entfernt
-* Auf der Startseite gibt es einen kleinen Hinweis, wann zuletzt mit dem Palatschinkencounter gezählt wurde.
-* Kleinere Fehlerbehebungen
+* Update auf Android 16, damit der Palatschinkencounter weiterhin im PlayStore bleibt
+* Alle Bibliotheken wurden auf den neuesten Stand gebracht
+* Fehlerkorrektur: Beim Teilen wird das Bild jetzt im Hintergrund gespeichert, die App ruckelt dabei nicht mehr
