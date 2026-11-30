@@ -1,0 +1,3 @@
+* Updated to Android 16 so the Palatschinkencounter stays available in the Play Store
+* All libraries have been updated to their latest versions
+* Bug fix: when sharing, the image is now saved in the background so the app no longer stutters
