@@ -1,0 +1,126 @@
+package com.git.amarradi.palatschinkencounter.adapter;
+
+import android.content.res.Resources;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.PluralsRes;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.git.amarradi.palatschinkencounter.DateDiff;
+import com.git.amarradi.palatschinkencounter.R;
+import com.git.amarradi.palatschinkencounter.models.CountdownModel;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+/** Cards for the saved countdowns; {@link #tick()} refreshes the numbers without rebinding. */
+public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerViewCountdownAdapter.ViewHolder> {
+
+    private static final Object TICK = new Object();
+    private static final DateTimeFormatter WITH_SECONDS =
+            DateTimeFormatter.ofPattern("dd.MM.uuuu, HH:mm:ss", Locale.GERMAN);
+    private static final DateTimeFormatter WITHOUT_SECONDS =
+            DateTimeFormatter.ofPattern("dd.MM.uuuu, HH:mm", Locale.GERMAN);
+
+    private final List<CountdownModel> items = new ArrayList<>();
+    private final Supplier<LocalDateTime> now;
+    private final Consumer<CountdownModel> onClick;
+
+    public RecyclerViewCountdownAdapter(Supplier<LocalDateTime> now, Consumer<CountdownModel> onClick) {
+        this.now = now;
+        this.onClick = onClick;
+    }
+
+    public void setItems(List<CountdownModel> countdowns) {
+        items.clear();
+        items.addAll(countdowns);
+        notifyDataSetChanged();
+    }
+
+    public void tick() {
+        notifyItemRangeChanged(0, items.size(), TICK);
+    }
+
+    @Override
+    public int getItemCount() {
+        return items.size();
+    }
+
+    @NonNull
+    @Override
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_countdown, parent, false);
+        return new ViewHolder(view);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        CountdownModel item = items.get(position);
+        holder.title.setText(item.getTitle());
+        holder.itemView.setOnClickListener(v -> onClick.accept(item));
+        holder.update(item, now.get());
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position, @NonNull List<Object> payloads) {
+        if (payloads.contains(TICK)) {
+            holder.update(items.get(position), now.get());
+        } else {
+            onBindViewHolder(holder, position);
+        }
+    }
+
+    static String formatTarget(LocalDateTime target) {
+        return (target.getSecond() == 0 ? WITHOUT_SECONDS : WITH_SECONDS).format(target);
+    }
+
+    static class ViewHolder extends RecyclerView.ViewHolder {
+        final TextView title;
+        final TextView subtitle;
+        final View years, months, weeks, days, hours, minutes, seconds;
+
+        ViewHolder(@NonNull View itemView) {
+            super(itemView);
+            title = itemView.findViewById(R.id.countdown_title);
+            subtitle = itemView.findViewById(R.id.countdown_subtitle);
+            years = itemView.findViewById(R.id.unit_years);
+            months = itemView.findViewById(R.id.unit_months);
+            weeks = itemView.findViewById(R.id.unit_weeks);
+            days = itemView.findViewById(R.id.unit_days);
+            hours = itemView.findViewById(R.id.unit_hours);
+            minutes = itemView.findViewById(R.id.unit_minutes);
+            seconds = itemView.findViewById(R.id.unit_seconds);
+        }
+
+        void update(CountdownModel item, LocalDateTime now) {
+            DateDiff diff = DateDiff.between(now, item.getTarget());
+            Resources res = itemView.getResources();
+            subtitle.setText(res.getString(diff.past ? R.string.countdown_since : R.string.countdown_until,
+                    formatTarget(item.getTarget())));
+            setUnit(years, R.plurals.countdown_unit_years, diff.years, false);
+            setUnit(months, R.plurals.countdown_unit_months, diff.months, false);
+            setUnit(weeks, R.plurals.countdown_unit_weeks, diff.weeks, false);
+            setUnit(days, R.plurals.countdown_unit_days, diff.days, false);
+            setUnit(hours, R.plurals.countdown_unit_hours, diff.hours, true);
+            setUnit(minutes, R.plurals.countdown_unit_minutes, diff.minutes, true);
+            setUnit(seconds, R.plurals.countdown_unit_seconds, diff.seconds, true);
+        }
+
+        private static void setUnit(View unit, @PluralsRes int label, long value, boolean twoDigits) {
+            int quantity = (int) Math.min(value, Integer.MAX_VALUE);
+            ((TextView) unit.findViewById(R.id.unit_value))
+                    .setText(twoDigits ? String.format(Locale.ROOT, "%02d", value) : String.valueOf(value));
+            ((TextView) unit.findViewById(R.id.unit_label))
+                    .setText(unit.getResources().getQuantityString(label, quantity));
+        }
+    }
+}

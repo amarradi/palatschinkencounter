@@ -1,0 +1,50 @@
+package com.git.amarradi.palatschinkencounter;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+
+import org.junit.Test;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+
+public class DateInputTest {
+
+    @Test
+    public void flexibleDates() {
+        LocalDate expected = LocalDate.of(2050, 1, 1);
+        assertEquals(expected, DateInput.parseDate("01.01.2050"));
+        assertEquals(expected, DateInput.parseDate("1.1.2050"));
+        assertEquals(expected, DateInput.parseDate(" 1.1.50 "));
+        assertEquals(expected, DateInput.parseDate("1-1-2050"));
+        assertEquals(expected, DateInput.parseDate("1/1/2050"));
+    }
+
+    @Test
+    public void invalidDates() {
+        assertNull(DateInput.parseDate(""));
+        assertNull(DateInput.parseDate(null));
+        assertNull(DateInput.parseDate("31.02.2050"));
+        assertNull(DateInput.parseDate("1.1"));
+        assertNull(DateInput.parseDate("a.b.c"));
+        assertNull(DateInput.parseDate("1.13.2050"));
+    }
+
+    @Test
+    public void flexibleTimes() {
+        assertEquals(LocalTime.MIDNIGHT, DateInput.parseTime(""));
+        assertEquals(LocalTime.MIDNIGHT, DateInput.parseTime(null));
+        assertEquals(LocalTime.of(8, 0), DateInput.parseTime("8"));
+        assertEquals(LocalTime.of(8, 30), DateInput.parseTime("8:30"));
+        assertEquals(LocalTime.of(8, 30), DateInput.parseTime("8.30"));
+        assertEquals(LocalTime.of(23, 59, 59), DateInput.parseTime("23:59:59"));
+    }
+
+    @Test
+    public void invalidTimes() {
+        assertNull(DateInput.parseTime("24:00"));
+        assertNull(DateInput.parseTime("12:60"));
+        assertNull(DateInput.parseTime("x"));
+        assertNull(DateInput.parseTime("1:2:3:4"));
+    }
+}

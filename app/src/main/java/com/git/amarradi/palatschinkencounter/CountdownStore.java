@@ -1,0 +1,93 @@
+package com.git.amarradi.palatschinkencounter;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.util.Log;
+
+import com.git.amarradi.palatschinkencounter.models.CountdownModel;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+/** Keeps the countdowns as a JSON array in the app's shared preferences. */
+public final class CountdownStore {
+
+    public static final String COUNTDOWNS = "countdowns";
+
+    private final SharedPreferences prefs;
+
+    public CountdownStore(Context context) {
+        prefs = context.getSharedPreferences(MainActivity.SHARED_PREFS, Context.MODE_PRIVATE);
+    }
+
+    /** All countdowns, sorted by target date (earliest first). */
+    public List<CountdownModel> load() {
+        List<CountdownModel> result = new ArrayList<>();
+        String json = prefs.getString(COUNTDOWNS, null);
+        if (json == null) {
+            return result;
+        }
+        try {
+            JSONArray array = new JSONArray(json);
+            for (int i = 0; i < array.length(); i++) {
+                JSONObject o = array.getJSONObject(i);
+                try {
+                    result.add(new CountdownModel(o.getLong("id"), o.getString("title"),
+                            LocalDateTime.parse(o.getString("target"))));
+                } catch (DateTimeParseException e) {
+                    Log.w("CountdownStore", "Skipping countdown with invalid date", e);
+                }
+            }
+        } catch (JSONException e) {
+            Log.e("CountdownStore", "Could not read countdowns", e);
+        }
+        result.sort(Comparator.comparing(CountdownModel::getTarget));
+        return result;
+    }
+
+    /** Adds the countdown, or replaces the one with the same id. */
+    public void save(CountdownModel countdown) {
+        List<CountdownModel> all = load();
+        all.removeIf(c -> c.getId() == countdown.getId());
+        all.add(countdown);
+        write(all);
+    }
+
+    public void delete(long id) {
+        List<CountdownModel> all = load();
+        all.removeIf(c -> c.getId() == id);
+        write(all);
+    }
+
+    public long newId() {
+        long id = System.currentTimeMillis();
+        for (CountdownModel c : load()) {
+            if (c.getId() >= id) {
+                id = c.getId() + 1;
+            }
+        }
+        return id;
+    }
+
+    private void write(List<CountdownModel> all) {
+        JSONArray array = new JSONArray();
+        try {
+            for (CountdownModel c : all) {
+                array.put(new JSONObject()
+                        .put("id", c.getId())
+                        .put("title", c.getTitle())
+                        .put("target", c.getTarget().toString()));
+            }
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+        prefs.edit().putString(COUNTDOWNS, array.toString()).apply();
+    }
+}

@@ -1,0 +1,211 @@
+package com.git.amarradi.palatschinkencounter;
+
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
+import androidx.appcompat.app.AlertDialog;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.git.amarradi.palatschinkencounter.adapter.RecyclerViewCountdownAdapter;
+import com.git.amarradi.palatschinkencounter.models.CountdownModel;
+import com.google.android.material.datepicker.MaterialDatePicker;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
+import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
+import com.google.android.material.timepicker.MaterialTimePicker;
+import com.google.android.material.timepicker.TimeFormat;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+
+/**
+ * List of titled countdowns (e.g. "Retirement – 01.01.2050") that count live, second by second.
+ * Shown on the main screen when the user switches from pancakes to countdowns.
+ */
+public class CountdownFragment extends Fragment {
+
+    public static final String TAG = "countdowns";
+
+    @VisibleForTesting
+    static Clock clock = Clock.systemDefaultZone();
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable ticker = new Runnable() {
+        @Override
+        public void run() {
+            adapter.tick();
+            // Run again right after the next full second.
+            handler.postDelayed(this, 1000 - clock.millis() % 1000);
+        }
+    };
+
+    private CountdownStore store;
+    private RecyclerViewCountdownAdapter adapter;
+    private View empty;
+    private View root;
+
+    public CountdownFragment() {
+        super(R.layout.fragment_countdown);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        store = new CountdownStore(requireContext());
+        root = view;
+        empty = view.findViewById(R.id.countdown_empty);
+        RecyclerView list = view.findViewById(R.id.rv_countdowns);
+        adapter = new RecyclerViewCountdownAdapter(CountdownFragment::now, this::showEditor);
+        list.setLayoutManager(new LinearLayoutManager(requireContext()));
+        list.setAdapter(adapter);
+        // Live updates use payloads; no change animation, so the numbers don't flicker.
+        list.setItemAnimator(null);
+
+        ExtendedFloatingActionButton fab = view.findViewById(R.id.fab_add_countdown);
+        fab.setOnClickListener(v -> showEditor(null));
+
+        reload();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        updateTicker();
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        handler.removeCallbacks(ticker);
+    }
+
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        updateTicker();
+    }
+
+    /** Ticks only while the list is actually on screen. */
+    private void updateTicker() {
+        handler.removeCallbacks(ticker);
+        if (isResumed() && !isHidden() && adapter != null) {
+            ticker.run();
+        }
+    }
+
+    static LocalDateTime now() {
+        return LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS);
+    }
+
+    private void reload() {
+        List<CountdownModel> countdowns = store.load();
+        adapter.setItems(countdowns);
+        empty.setVisibility(countdowns.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    /** Opens the add/edit dialog; {@code existing == null} creates a new countdown. */
+    @VisibleForTesting
+    AlertDialog showEditor(@Nullable CountdownModel existing) {
+        View form = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_countdown, (ViewGroup) null);
+        TextInputLayout tilTitle = form.findViewById(R.id.til_title);
+        TextInputLayout tilDate = form.findViewById(R.id.til_date);
+        TextInputLayout tilTime = form.findViewById(R.id.til_time);
+        TextInputEditText etTitle = form.findViewById(R.id.et_title);
+        TextInputEditText etDate = form.findViewById(R.id.et_date);
+        TextInputEditText etTime = form.findViewById(R.id.et_time);
+
+        if (existing != null) {
+            etTitle.setText(existing.getTitle());
+            etDate.setText(DateInput.DATE.format(existing.getTarget()));
+            etTime.setText(DateInput.TIME.format(existing.getTarget()));
+        }
+
+        tilDate.setEndIconOnClickListener(v -> pickDate(etDate));
+        tilTime.setEndIconOnClickListener(v -> pickTime(etTime));
+
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(existing == null ? R.string.countdown_new : R.string.countdown_edit)
+                .setView(form)
+                .setPositiveButton(R.string.countdown_save, null)
+                .setNegativeButton(R.string.countdown_cancel, null);
+        if (existing != null) {
+            builder.setNeutralButton(R.string.countdown_delete, (d, w) -> delete(existing));
+        }
+        AlertDialog dialog = builder.show();
+
+        // Validate before closing: the dialog stays open while input is wrong.
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String title = etTitle.getText() == null ? "" : etTitle.getText().toString().trim();
+            LocalDate date = DateInput.parseDate(etDate.getText());
+            LocalTime time = DateInput.parseTime(etTime.getText());
+            tilTitle.setError(title.isEmpty() ? getString(R.string.countdown_title_missing) : null);
+            tilDate.setError(date == null ? getString(R.string.countdown_date_invalid) : null);
+            tilTime.setError(time == null ? getString(R.string.countdown_time_invalid) : null);
+            if (title.isEmpty() || date == null || time == null) {
+                return;
+            }
+            long id = existing != null ? existing.getId() : store.newId();
+            store.save(new CountdownModel(id, title, LocalDateTime.of(date, time)));
+            reload();
+            dialog.dismiss();
+        });
+        return dialog;
+    }
+
+    private void delete(CountdownModel countdown) {
+        store.delete(countdown.getId());
+        reload();
+        Snackbar.make(root, R.string.countdown_deleted, Snackbar.LENGTH_LONG)
+                .setAction(R.string.undo, v -> {
+                    store.save(countdown);
+                    reload();
+                })
+                .show();
+    }
+
+    private void pickDate(TextInputEditText field) {
+        LocalDate current = DateInput.parseDate(field.getText());
+        if (current == null) {
+            current = now().toLocalDate();
+        }
+        MaterialDatePicker<Long> picker = MaterialDatePicker.Builder.datePicker()
+                .setSelection(current.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
+                .build();
+        picker.addOnPositiveButtonClickListener(selection -> field.setText(DateInput.DATE.format(
+                Instant.ofEpochMilli(selection).atZone(ZoneOffset.UTC).toLocalDate())));
+        picker.show(getChildFragmentManager(), "countdown_date");
+    }
+
+    private void pickTime(TextInputEditText field) {
+        LocalTime current = DateInput.parseTime(field.getText());
+        if (current == null) {
+            current = LocalTime.MIDNIGHT;
+        }
+        final int second = current.getSecond();
+        MaterialTimePicker picker = new MaterialTimePicker.Builder()
+                .setTimeFormat(TimeFormat.CLOCK_24H)
+                .setHour(current.getHour())
+                .setMinute(current.getMinute())
+                .build();
+        picker.addOnPositiveButtonClickListener(v -> field.setText(DateInput.TIME.format(
+                LocalTime.of(picker.getHour(), picker.getMinute(), second))));
+        picker.show(getChildFragmentManager(), "countdown_time");
+    }
+}

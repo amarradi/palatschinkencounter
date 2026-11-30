@@ -135,4 +135,35 @@
     <string name="birthdayCake">Birthdaycake</string>
     <string name="item_home">home</string>
     <string name="last_count_date">The last time I counted pancakes was on %1$s</string>
+
+    <string name="countdown_add">Countdown</string>
+    <string name="countdown_new">New countdown</string>
+    <string name="countdown_edit">Edit countdown</string>
+    <string name="countdown_title_hint">Title</string>
+    <string name="countdown_date_hint">Date</string>
+    <string name="countdown_time_hint">Time</string>
+    <string name="countdown_date_placeholder" translatable="false">01.01.2050</string>
+    <string name="countdown_time_placeholder" translatable="false">00:00</string>
+    <string name="countdown_pick_date">Pick date</string>
+    <string name="countdown_pick_time">Pick time</string>
+    <string name="countdown_save">Save</string>
+    <string name="countdown_cancel">Cancel</string>
+    <string name="countdown_delete">Delete</string>
+    <string name="countdown_deleted">Countdown deleted</string>
+    <string name="countdown_title_missing">Please enter a title</string>
+    <string name="countdown_date_invalid">Unknown date, e.g. 1.1.2050</string>
+    <string name="countdown_time_invalid">Unknown time, e.g. 8:30</string>
+    <string name="countdown_until">until %1$s</string>
+    <string name="countdown_since">since %1$s</string>
+    <string name="countdown_empty_title">No countdowns yet</string>
+    <string name="countdown_empty_text">Add a date you are looking forward to.</string>
+    <plurals name="countdown_unit_years"><item quantity="one">year</item><item quantity="other">years</item></plurals>
+    <plurals name="countdown_unit_months"><item quantity="one">month</item><item quantity="other">months</item></plurals>
+    <plurals name="countdown_unit_weeks"><item quantity="one">week</item><item quantity="other">weeks</item></plurals>
+    <plurals name="countdown_unit_days"><item quantity="one">day</item><item quantity="other">days</item></plurals>
+    <plurals name="countdown_unit_hours"><item quantity="one">hour</item><item quantity="other">hours</item></plurals>
+    <plurals name="countdown_unit_minutes"><item quantity="one">minute</item><item quantity="other">minutes</item></plurals>
+    <plurals name="countdown_unit_seconds"><item quantity="one">second</item><item quantity="other">seconds</item></plurals>
+    <string name="mode_pancakes">Pancakes</string>
+    <string name="mode_countdown">Countdowns</string>
 </resources>

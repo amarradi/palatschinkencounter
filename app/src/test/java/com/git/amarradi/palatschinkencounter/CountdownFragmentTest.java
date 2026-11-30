@@ -1,0 +1,217 @@
+package com.git.amarradi.palatschinkencounter;
+
+import static android.content.Context.MODE_PRIVATE;
+import static android.os.Looper.getMainLooper;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.content.Context;
+import android.view.View;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.test.core.app.ActivityScenario;
+import androidx.test.core.app.ApplicationProvider;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+
+import com.git.amarradi.palatschinkencounter.models.CountdownModel;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.annotation.Config;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.List;
+
+@RunWith(AndroidJUnit4.class)
+@Config(sdk = 34)
+public class CountdownFragmentTest {
+
+    private Context context;
+    private CountdownStore store;
+
+    @Before
+    public void setUp() {
+        context = ApplicationProvider.getApplicationContext();
+        context.getSharedPreferences(MainActivity.SHARED_PREFS, MODE_PRIVATE).edit().clear().commit();
+        store = new CountdownStore(context);
+        context.getSharedPreferences(MainActivity.SHARED_PREFS, MODE_PRIVATE).edit()
+                .putString(MainActivity.MAIN_MODE, MainActivity.MODE_COUNTDOWN).commit();
+        // "Now" is fixed to 29.11.2026 00:00:00 so the numbers are predictable.
+        CountdownFragment.clock = Clock.fixed(
+                LocalDateTime.of(2026, 11, 29, 0, 0).toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
+    }
+
+    @After
+    public void tearDown() {
+        CountdownFragment.clock = Clock.systemDefaultZone();
+    }
+
+    private static String unit(View card, int unitId, int textId) {
+        return ((TextView) card.findViewById(unitId).findViewById(textId)).getText().toString();
+    }
+
+    private static CountdownFragment fragment(MainActivity a) {
+        return (CountdownFragment) a.getSupportFragmentManager().findFragmentByTag(CountdownFragment.TAG);
+    }
+
+    private static View firstCard(MainActivity a) {
+        RecyclerView rv = a.findViewById(R.id.rv_countdowns);
+        rv.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY));
+        rv.layout(0, 0, 1080, 1920);
+        return rv.getChildAt(0);
+    }
+
+    @Test
+    public void noCountdowns_showsEmptyState() {
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> assertEquals(View.VISIBLE, a.findViewById(R.id.countdown_empty).getVisibility()));
+        }
+    }
+
+    @Test
+    public void savedCountdown_showsTitleAndAllUnits() {
+        store.save(new CountdownModel(1, "Retirement", LocalDateTime.of(2028, 1, 1, 23, 59, 59)));
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                assertEquals(View.GONE, a.findViewById(R.id.countdown_empty).getVisibility());
+                View card = firstCard(a);
+                assertEquals("Retirement", ((TextView) card.findViewById(R.id.countdown_title)).getText().toString());
+                assertEquals(a.getString(R.string.countdown_until, "01.01.2028, 23:59:59"),
+                        ((TextView) card.findViewById(R.id.countdown_subtitle)).getText().toString());
+                assertEquals("1", unit(card, R.id.unit_years, R.id.unit_value));
+                assertEquals("year", unit(card, R.id.unit_years, R.id.unit_label));
+                assertEquals("1", unit(card, R.id.unit_months, R.id.unit_value));
+                assertEquals("0", unit(card, R.id.unit_weeks, R.id.unit_value));
+                assertEquals("weeks", unit(card, R.id.unit_weeks, R.id.unit_label));
+                assertEquals("3", unit(card, R.id.unit_days, R.id.unit_value));
+                assertEquals("23", unit(card, R.id.unit_hours, R.id.unit_value));
+                assertEquals("59", unit(card, R.id.unit_minutes, R.id.unit_value));
+                assertEquals("59", unit(card, R.id.unit_seconds, R.id.unit_value));
+            });
+        }
+    }
+
+    @Test
+    public void countdown_updatesLiveEverySecond() {
+        store.save(new CountdownModel(1, "Retirement", LocalDateTime.of(2050, 1, 1, 0, 0)));
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                View card = firstCard(a);
+                assertEquals("00", unit(card, R.id.unit_seconds, R.id.unit_value));
+                CountdownFragment.clock = Clock.offset(CountdownFragment.clock, java.time.Duration.ofSeconds(1));
+                shadowOf(getMainLooper()).idleFor(java.time.Duration.ofSeconds(1));
+                assertEquals("59", unit(firstCard(a), R.id.unit_seconds, R.id.unit_value));
+            });
+        }
+    }
+
+    @Test
+    public void pastTarget_showsSince() {
+        store.save(new CountdownModel(1, "Wedding", LocalDateTime.of(2000, 6, 1, 14, 30)));
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> assertEquals(a.getString(R.string.countdown_since, "01.06.2000, 14:30"),
+                    ((TextView) firstCard(a).findViewById(R.id.countdown_subtitle)).getText().toString()));
+        }
+    }
+
+    @Test
+    public void editor_validatesAndSaves() {
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                AlertDialog dialog = fragment(a).showEditor(null);
+                TextInputEditText title = dialog.findViewById(R.id.et_title);
+                TextInputEditText date = dialog.findViewById(R.id.et_date);
+                TextInputLayout tilDate = dialog.findViewById(R.id.til_date);
+
+                title.setText("Renteneintritt");
+                date.setText("31.02.2050");
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                assertTrue("Invalid date keeps the dialog open", dialog.isShowing());
+                assertEquals(a.getString(R.string.countdown_date_invalid), String.valueOf(tilDate.getError()));
+                assertTrue(store.load().isEmpty());
+
+                date.setText("1.1.2050");
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                assertFalse(dialog.isShowing());
+                List<CountdownModel> saved = store.load();
+                assertEquals(1, saved.size());
+                assertEquals("Renteneintritt", saved.get(0).getTitle());
+                assertEquals(LocalDateTime.of(2050, 1, 1, 0, 0), saved.get(0).getTarget());
+                assertEquals(View.GONE, a.findViewById(R.id.countdown_empty).getVisibility());
+            });
+        }
+    }
+
+    @Test
+    public void editor_editsAndDeletes() {
+        CountdownModel original = new CountdownModel(7, "Urlaub", LocalDateTime.of(2027, 7, 1, 8, 0));
+        store.save(original);
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                AlertDialog dialog = fragment(a).showEditor(original);
+                assertEquals("01.07.2027", ((TextInputEditText) dialog.findViewById(R.id.et_date)).getText().toString());
+                ((TextInputEditText) dialog.findViewById(R.id.et_time)).setText("9:15");
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                assertEquals(LocalDateTime.of(2027, 7, 1, 9, 15), store.load().get(0).getTarget());
+                assertEquals(1, store.load().size());
+
+                fragment(a).showEditor(store.load().get(0)).getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+                shadowOf(getMainLooper()).idle();
+                assertTrue(store.load().isEmpty());
+                assertEquals(View.VISIBLE, a.findViewById(R.id.countdown_empty).getVisibility());
+            });
+        }
+    }
+
+    @Test
+    public void store_keepsSortedByDate() {
+        store.save(new CountdownModel(1, "B", LocalDateTime.of(2050, 1, 1, 0, 0)));
+        store.save(new CountdownModel(2, "A", LocalDateTime.of(2027, 1, 1, 0, 0)));
+        List<CountdownModel> all = store.load();
+        assertEquals("A", all.get(0).getTitle());
+        assertEquals("B", all.get(1).getTitle());
+    }
+
+    @Test
+    public void modeToggle_switchesAndIsRemembered() {
+        context.getSharedPreferences(MainActivity.SHARED_PREFS, MODE_PRIVATE).edit()
+                .putString(MainActivity.MAIN_MODE, MainActivity.MODE_PANCAKES).commit();
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                assertEquals(View.VISIBLE, a.findViewById(R.id.pancake_view).getVisibility());
+                assertNull("Countdowns are created only when needed", fragment(a));
+
+                a.findViewById(R.id.mode_countdown).performClick();
+                assertEquals(View.GONE, a.findViewById(R.id.pancake_view).getVisibility());
+                assertEquals(View.GONE, a.findViewById(R.id.floatingActionButton).getVisibility());
+                assertNotNull(fragment(a));
+                assertFalse(fragment(a).isHidden());
+            });
+            s.recreate();
+            s.onActivity(a -> {
+                assertEquals("Mode survives a restart", View.GONE, a.findViewById(R.id.pancake_view).getVisibility());
+                assertFalse(fragment(a).isHidden());
+
+                a.findViewById(R.id.mode_pancakes).performClick();
+                assertEquals(View.VISIBLE, a.findViewById(R.id.pancake_view).getVisibility());
+                assertEquals(View.VISIBLE, a.findViewById(R.id.floatingActionButton).getVisibility());
+                assertTrue(fragment(a).isHidden());
+            });
+        }
+        assertEquals(MainActivity.MODE_PANCAKES, context.getSharedPreferences(MainActivity.SHARED_PREFS, MODE_PRIVATE)
+                .getString(MainActivity.MAIN_MODE, null));
+    }
+}

@@ -28,8 +28,12 @@ import androidx.appcompat.app.AppCompatDelegate;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.FileProvider;
 import androidx.core.splashscreen.SplashScreen;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
 import androidx.preference.PreferenceManager;
 
+import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -47,6 +51,9 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
     public static final String COUNTER = "text";
     public static final String SAVEDATE = "date";
     public static final String DESIGN_MODE = "system";
+    public static final String MAIN_MODE = "main_mode";
+    public static final String MODE_PANCAKES = "pancakes";
+    public static final String MODE_COUNTDOWN = "countdown";
 
     public static final String SCREENSHOT_PNG = "screenshot.png";
     private static final int SCREEN_ORIENTATION_UNSPECIFIED = SCREEN_ORIENTATION_PORTRAIT;
@@ -116,6 +123,46 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
         });
         load_data();
         updateViews();
+        setupModeToggle();
+    }
+
+    /** Switch between counting pancakes and the date countdowns; the choice is remembered. */
+    private void setupModeToggle() {
+        SharedPreferences sharedPreferences = getSharedPreferences(SHARED_PREFS, MODE_PRIVATE);
+        boolean countdown = MODE_COUNTDOWN.equals(sharedPreferences.getString(MAIN_MODE, MODE_PANCAKES));
+        MaterialButtonToggleGroup toggle = findViewById(R.id.mode_toggle);
+        toggle.check(countdown ? R.id.mode_countdown : R.id.mode_pancakes);
+        showMode(countdown);
+        toggle.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (!isChecked) {
+                return;
+            }
+            boolean showCountdown = checkedId == R.id.mode_countdown;
+            sharedPreferences.edit()
+                    .putString(MAIN_MODE, showCountdown ? MODE_COUNTDOWN : MODE_PANCAKES)
+                    .apply();
+            showMode(showCountdown);
+        });
+    }
+
+    private void showMode(boolean countdown) {
+        findViewById(R.id.pancake_view).setVisibility(countdown ? View.GONE : View.VISIBLE);
+        floatingActionButton.setVisibility(countdown ? View.GONE : View.VISIBLE);
+
+        FragmentManager fm = getSupportFragmentManager();
+        Fragment fragment = fm.findFragmentByTag(CountdownFragment.TAG);
+        FragmentTransaction transaction = fm.beginTransaction().setReorderingAllowed(true);
+        if (fragment == null) {
+            if (!countdown) {
+                return; // created lazily the first time countdowns are shown
+            }
+            transaction.add(R.id.countdown_container, CountdownFragment.class, null, CountdownFragment.TAG);
+        } else if (countdown) {
+            transaction.show(fragment);
+        } else {
+            transaction.hide(fragment);
+        }
+        transaction.commitNow();
     }
 
     private String setDate() {
