@@ -90,7 +90,7 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
         }
     }
 
-    static String formatTarget(CountdownModel item) {
+    public static String formatTarget(CountdownModel item) {
         LocalDateTime target = item.getTarget();
         if (!item.isTimeSet()) {
             return DATE_ONLY.format(target);

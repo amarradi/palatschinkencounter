@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.git.amarradi.palatschinkencounter">
+
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <application
         android:screenOrientation="portrait"
         android:allowBackup="true"
@@ -54,6 +58,20 @@
             android:label="@string/txt_menu_item_recipe"
             android:parentActivityName=".MainActivity"
             android:roundIcon="@drawable/logo_psc_512_transparent" />
+
+        <receiver
+            android:name=".CountdownNotifyReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".CountdownRescheduleReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

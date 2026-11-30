@@ -3,4 +3,5 @@
 * Type or pick the date; the time is optional (otherwise 12:00 noon)
 * The time counts live in years, months, weeks, days, hours, minutes and seconds
 * Progress bar towards the target
+* Notification as soon as a countdown reaches its target
 * Edit and delete (with undo)

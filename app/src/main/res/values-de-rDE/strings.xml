@@ -124,6 +124,11 @@
     <string name="countdown_pick_time">Uhrzeit wählen</string>
     <string name="countdown_set_time">Uhrzeit festlegen (sonst 12:00 Uhr)</string>
     <string name="countdown_color">Farbe</string>
+    <string name="countdown_channel_name">Countdowns</string>
+    <string name="countdown_notifications_off">Benachrichtigungen sind aus – du erfährst nicht, wenn ein Countdown abläuft.</string>
+    <string name="countdown_notifications_allow">Erlauben</string>
+    <string name="countdown_channel_description">Wenn ein Countdown sein Ziel erreicht</string>
+    <string name="countdown_notification_text">Es ist so weit – %1$s</string>
     <string name="countdown_color_default">Standard</string>
     <string name="countdown_color_red">Rot</string>
     <string name="countdown_color_orange">Orange</string>

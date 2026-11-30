@@ -6,4 +6,5 @@
 * Jeder Countdown kann eine eigene Farbe bekommen (Rahmen, Hintergrund und Fortschrittsbalken)
 * Die verbleibende Zeit läuft live in Jahren, Monaten, Wochen, Tagen, Stunden, Minuten und Sekunden
 * Ein Fortschrittsbalken zeigt, wie viel der Zeit bis zum Ziel schon geschafft ist
+* Eine Benachrichtigung meldet, sobald ein Countdown sein Ziel erreicht – auch nach einem Neustart des Handys
 * Countdowns können bearbeitet und gelöscht werden (Löschen lässt sich rückgängig machen)

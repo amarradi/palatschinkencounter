@@ -148,6 +148,11 @@
     <string name="countdown_pick_time">Pick time</string>
     <string name="countdown_set_time">Set time (otherwise 12:00 noon)</string>
     <string name="countdown_color">Color</string>
+    <string name="countdown_channel_name">Countdowns</string>
+    <string name="countdown_notifications_off">Notifications are off – you won\'t be told when a countdown is reached.</string>
+    <string name="countdown_notifications_allow">Allow</string>
+    <string name="countdown_channel_description">When a countdown reaches its target</string>
+    <string name="countdown_notification_text">The time has come – %1$s</string>
     <string name="countdown_color_default">Default</string>
     <string name="countdown_color_red">Red</string>
     <string name="countdown_color_orange">Orange</string>

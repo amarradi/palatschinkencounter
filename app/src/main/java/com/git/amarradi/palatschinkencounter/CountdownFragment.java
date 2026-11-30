@@ -1,16 +1,23 @@
 package com.git.amarradi.palatschinkencounter;
 
+import android.Manifest;
+import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
@@ -64,9 +71,19 @@ public class CountdownFragment extends Fragment {
         }
     };
 
+    private final ActivityResultLauncher<String> notificationPermission =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                // Denied for good: Android shows no dialog any more, only the settings can help.
+                if (!granted && !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
+                    openNotificationSettings();
+                }
+                updateNotificationHint();
+            });
+
     private CountdownStore store;
     private RecyclerViewCountdownAdapter adapter;
     private View empty;
+    private View notificationHint;
     private View root;
 
     public CountdownFragment() {
@@ -79,6 +96,8 @@ public class CountdownFragment extends Fragment {
         store = new CountdownStore(requireContext());
         root = view;
         empty = view.findViewById(R.id.countdown_empty);
+        notificationHint = view.findViewById(R.id.notification_hint);
+        view.findViewById(R.id.notification_allow).setOnClickListener(v -> allowNotifications());
         RecyclerView list = view.findViewById(R.id.rv_countdowns);
         adapter = new RecyclerViewCountdownAdapter(CountdownFragment::now, this::showEditor);
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -96,6 +115,7 @@ public class CountdownFragment extends Fragment {
     public void onResume() {
         super.onResume();
         updateTicker();
+        updateNotificationHint(); // also after returning from the permission dialog or the settings
     }
 
     @Override
@@ -204,7 +224,8 @@ public class CountdownFragment extends Fragment {
             }
             long id = existing != null ? existing.getId() : store.newId();
             LocalDateTime created = existing != null ? existing.getCreated() : now();
-            store.save(new CountdownModel(id, title, LocalDateTime.of(date, time), created, timeSet, color[0]));
+            LocalDateTime target = LocalDateTime.of(date, time);
+            store.save(new CountdownModel(id, title, target, created, timeSet, color[0]));
             reload();
             dialog.dismiss();
         });
@@ -242,6 +263,29 @@ public class CountdownFragment extends Fragment {
 
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    /** Without notifications nobody tells the user that a countdown is reached, so say so above the list. */
+    private void updateNotificationHint() {
+        if (notificationHint != null) {
+            notificationHint.setVisibility(
+                    CountdownAlarms.notificationsAllowed(requireContext()) ? View.GONE : View.VISIBLE);
+        }
+    }
+
+    private void allowNotifications() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
+        } else {
+            openNotificationSettings(); // allowed, but switched off by the user
+        }
+    }
+
+    private void openNotificationSettings() {
+        startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, requireContext().getPackageName()));
     }
 
     private void delete(CountdownModel countdown) {

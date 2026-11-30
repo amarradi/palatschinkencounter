@@ -16,14 +16,16 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** Keeps the countdowns as a JSON array in the app's shared preferences. */
+/** Keeps the countdowns as a JSON array in the app's shared preferences and their alarms in sync. */
 public final class CountdownStore {
 
     public static final String COUNTDOWNS = "countdowns";
 
     private final SharedPreferences prefs;
+    private final Context context;
 
     public CountdownStore(Context context) {
+        this.context = context.getApplicationContext();
         prefs = context.getSharedPreferences(MainActivity.SHARED_PREFS, Context.MODE_PRIVATE);
     }
 
@@ -64,12 +66,14 @@ public final class CountdownStore {
         all.removeIf(c -> c.getId() == countdown.getId());
         all.add(countdown);
         write(all);
+        CountdownAlarms.schedule(context, countdown);
     }
 
     public void delete(long id) {
         List<CountdownModel> all = load();
         all.removeIf(c -> c.getId() == id);
         write(all);
+        CountdownAlarms.cancel(context, id);
     }
 
     public long newId() {

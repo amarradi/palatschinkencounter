@@ -3,4 +3,5 @@
 * Datum frei eintippen oder auswählen; Uhrzeit optional (sonst 12:00 Uhr)
 * Die Zeit läuft live in Jahren, Monaten, Wochen, Tagen, Stunden, Minuten und Sekunden
 * Fortschrittsbalken bis zum Ziel
+* Benachrichtigung, sobald ein Countdown sein Ziel erreicht
 * Bearbeiten und Löschen (mit Rückgängig)

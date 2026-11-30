@@ -5,15 +5,18 @@ import static android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
 import static java.lang.String.format;
 import static java.util.Objects.requireNonNull;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Menu;
@@ -23,9 +26,12 @@ import android.view.View;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.core.splashscreen.SplashScreen;
 import androidx.fragment.app.Fragment;
@@ -54,6 +60,8 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
     public static final String MAIN_MODE = "main_mode";
     public static final String MODE_PANCAKES = "pancakes";
     public static final String MODE_COUNTDOWN = "countdown";
+    /** Set by the countdown notification: open the app on the countdown list. */
+    public static final String EXTRA_SHOW_COUNTDOWNS = "show_countdowns";
 
     public static final String SCREENSHOT_PNG = "screenshot.png";
     private static final int SCREEN_ORIENTATION_UNSPECIFIED = SCREEN_ORIENTATION_PORTRAIT;
@@ -124,11 +132,30 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
         load_data();
         updateViews();
         setupModeToggle();
+        if (savedInstanceState == null) {
+            askForNotifications();
+        }
+    }
+
+    private final ActivityResultLauncher<String> notificationPermission =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+            });
+
+    /** Countdowns notify when they are reached; Android 13+ asks the user once at the start. */
+    private void askForNotifications() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
+        }
     }
 
     /** Switch between counting pancakes and the date countdowns; the choice is remembered. */
     private void setupModeToggle() {
         SharedPreferences sharedPreferences = getSharedPreferences(SHARED_PREFS, MODE_PRIVATE);
+        if (getIntent().getBooleanExtra(EXTRA_SHOW_COUNTDOWNS, false)) {
+            sharedPreferences.edit().putString(MAIN_MODE, MODE_COUNTDOWN).apply();
+        }
         boolean countdown = MODE_COUNTDOWN.equals(sharedPreferences.getString(MAIN_MODE, MODE_PANCAKES));
         MaterialButtonToggleGroup toggle = findViewById(R.id.mode_toggle);
         toggle.check(countdown ? R.id.mode_countdown : R.id.mode_pancakes);
