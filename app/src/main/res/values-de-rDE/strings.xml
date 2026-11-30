@@ -142,4 +142,6 @@
     <plurals name="countdown_unit_seconds"><item quantity="one">Sekunde</item><item quantity="other">Sekunden</item></plurals>
     <string name="mode_pancakes">Palatschinken</string>
     <string name="mode_countdown">Countdowns</string>
+    <string name="countdown_progress">%1$s %% geschafft · gestartet am %2$s</string>
+    <string name="countdown_reached">Ziel erreicht</string>
 </resources>

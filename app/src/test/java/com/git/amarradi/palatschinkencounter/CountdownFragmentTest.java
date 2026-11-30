@@ -186,6 +186,46 @@ public class CountdownFragmentTest {
     }
 
     @Test
+    public void status_showsProgressSinceCreation() {
+        store.save(new CountdownModel(1, "Urlaub", LocalDateTime.of(2026, 12, 2, 0, 0),
+                LocalDateTime.of(2026, 11, 28, 0, 0)));
+        store.save(new CountdownModel(2, "Wedding", LocalDateTime.of(2000, 6, 1, 14, 30)));
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                RecyclerView rv = a.findViewById(R.id.rv_countdowns);
+                firstCard(a);
+                View past = rv.getChildAt(0);
+                View running = rv.getChildAt(1);
+                assertEquals(a.getString(R.string.countdown_reached),
+                        ((TextView) past.findViewById(R.id.countdown_status)).getText().toString());
+                assertEquals(1000, ((com.google.android.material.progressindicator.LinearProgressIndicator)
+                        past.findViewById(R.id.countdown_progress)).getProgress());
+
+                assertEquals(a.getString(R.string.countdown_progress, "25.0", "28.11.2026"),
+                        ((TextView) running.findViewById(R.id.countdown_status)).getText().toString());
+                assertEquals(250, ((com.google.android.material.progressindicator.LinearProgressIndicator)
+                        running.findViewById(R.id.countdown_progress)).getProgress());
+            });
+        }
+    }
+
+    @Test
+    public void store_keepsCreationDate_andEditKeepsIt() {
+        LocalDateTime created = LocalDateTime.of(2026, 1, 15, 10, 0);
+        store.save(new CountdownModel(5, "Rente", LocalDateTime.of(2050, 1, 1, 0, 0), created));
+        assertEquals(created, store.load().get(0).getCreated());
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                AlertDialog dialog = fragment(a).showEditor(store.load().get(0));
+                ((TextInputEditText) dialog.findViewById(R.id.et_date)).setText("1.6.2050");
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            });
+        }
+        assertEquals(LocalDateTime.of(2050, 6, 1, 0, 0), store.load().get(0).getTarget());
+        assertEquals("Editing must not restart the progress", created, store.load().get(0).getCreated());
+    }
+
+    @Test
     public void modeToggle_switchesAndIsRemembered() {
         context.getSharedPreferences(MainActivity.SHARED_PREFS, MODE_PRIVATE).edit()
                 .putString(MainActivity.MAIN_MODE, MainActivity.MODE_PANCAKES).commit();

@@ -162,7 +162,8 @@ public class CountdownFragment extends Fragment {
                 return;
             }
             long id = existing != null ? existing.getId() : store.newId();
-            store.save(new CountdownModel(id, title, LocalDateTime.of(date, time)));
+            LocalDateTime created = existing != null ? existing.getCreated() : now();
+            store.save(new CountdownModel(id, title, LocalDateTime.of(date, time), created));
             reload();
             dialog.dismiss();
         });

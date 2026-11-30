@@ -166,4 +166,6 @@
     <plurals name="countdown_unit_seconds"><item quantity="one">second</item><item quantity="other">seconds</item></plurals>
     <string name="mode_pancakes">Pancakes</string>
     <string name="mode_countdown">Countdowns</string>
+    <string name="countdown_progress">%1$s%% done · started %2$s</string>
+    <string name="countdown_reached">Reached</string>
 </resources>

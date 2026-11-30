@@ -39,8 +39,12 @@ public final class CountdownStore {
             for (int i = 0; i < array.length(); i++) {
                 JSONObject o = array.getJSONObject(i);
                 try {
-                    result.add(new CountdownModel(o.getLong("id"), o.getString("title"),
-                            LocalDateTime.parse(o.getString("target"))));
+                    long id = o.getLong("id");
+                    String title = o.getString("title");
+                    LocalDateTime target = LocalDateTime.parse(o.getString("target"));
+                    result.add(o.has("created")
+                            ? new CountdownModel(id, title, target, LocalDateTime.parse(o.getString("created")))
+                            : new CountdownModel(id, title, target));
                 } catch (DateTimeParseException e) {
                     Log.w("CountdownStore", "Skipping countdown with invalid date", e);
                 }
@@ -83,7 +87,8 @@ public final class CountdownStore {
                 array.put(new JSONObject()
                         .put("id", c.getId())
                         .put("title", c.getTitle())
-                        .put("target", c.getTarget().toString()));
+                        .put("target", c.getTarget().toString())
+                        .put("created", c.getCreated().toString()));
             }
         } catch (JSONException e) {
             throw new IllegalStateException(e);

@@ -31,6 +31,22 @@ public final class DateDiff {
         this.past = past;
     }
 
+    /**
+     * How much of the way from {@code start} to {@code target} is done at {@code now}, from 0 to 1.
+     * A target at or before the start counts as done once it is reached.
+     */
+    public static double progress(LocalDateTime start, LocalDateTime target, LocalDateTime now) {
+        if (!now.isBefore(target)) {
+            return 1;
+        }
+        long total = start.until(target, ChronoUnit.SECONDS);
+        if (total <= 0) {
+            return 0;
+        }
+        long done = start.until(now, ChronoUnit.SECONDS);
+        return Math.max(0, Math.min(1, (double) done / total));
+    }
+
     public static DateDiff between(LocalDateTime from, LocalDateTime to) {
         boolean past = to.isBefore(from);
         LocalDateTime start = past ? to : from;

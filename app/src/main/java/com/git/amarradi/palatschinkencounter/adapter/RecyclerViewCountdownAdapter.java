@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.git.amarradi.palatschinkencounter.DateDiff;
 import com.git.amarradi.palatschinkencounter.R;
 import com.git.amarradi.palatschinkencounter.models.CountdownModel;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -28,6 +29,8 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
     private static final Object TICK = new Object();
     private static final DateTimeFormatter WITH_SECONDS =
             DateTimeFormatter.ofPattern("dd.MM.uuuu, HH:mm:ss", Locale.GERMAN);
+    private static final DateTimeFormatter DATE_ONLY =
+            DateTimeFormatter.ofPattern("dd.MM.uuuu", Locale.GERMAN);
     private static final DateTimeFormatter WITHOUT_SECONDS =
             DateTimeFormatter.ofPattern("dd.MM.uuuu, HH:mm", Locale.GERMAN);
 
@@ -86,12 +89,16 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
     static class ViewHolder extends RecyclerView.ViewHolder {
         final TextView title;
         final TextView subtitle;
+        final LinearProgressIndicator progress;
+        final TextView status;
         final View years, months, weeks, days, hours, minutes, seconds;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
             title = itemView.findViewById(R.id.countdown_title);
             subtitle = itemView.findViewById(R.id.countdown_subtitle);
+            progress = itemView.findViewById(R.id.countdown_progress);
+            status = itemView.findViewById(R.id.countdown_status);
             years = itemView.findViewById(R.id.unit_years);
             months = itemView.findViewById(R.id.unit_months);
             weeks = itemView.findViewById(R.id.unit_weeks);
@@ -113,6 +120,18 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
             setUnit(hours, R.plurals.countdown_unit_hours, diff.hours, true);
             setUnit(minutes, R.plurals.countdown_unit_minutes, diff.minutes, true);
             setUnit(seconds, R.plurals.countdown_unit_seconds, diff.seconds, true);
+
+            double done = DateDiff.progress(item.getCreated(), item.getTarget(), now);
+            progress.setProgressCompat((int) Math.floor(done * progress.getMax()), false);
+            status.setText(done >= 1
+                    ? res.getString(R.string.countdown_reached)
+                    : res.getString(R.string.countdown_progress, formatPercent(done),
+                            DATE_ONLY.format(item.getCreated())));
+        }
+
+        /** One decimal and rounded down, so long countdowns visibly move and never show 100 early. */
+        static String formatPercent(double done) {
+            return String.format(Locale.getDefault(), "%.1f", Math.floor(done * 1000) / 10);
         }
 
         private static void setUnit(View unit, @PluralsRes int label, long value, boolean twoDigits) {

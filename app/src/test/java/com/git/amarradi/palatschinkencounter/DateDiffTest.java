@@ -66,4 +66,17 @@ public class DateDiffTest {
         assertDiff(DateDiff.between(dt(2027, 6, 1, 22, 30, 15), dt(2027, 6, 2, 1, 15, 10)),
                 0, 0, 0, 0, 2, 44, 55);
     }
+
+    @Test
+    public void progress_betweenStartAndTarget() {
+        LocalDateTime start = dt(2026, 11, 28, 0, 0, 0);
+        LocalDateTime target = dt(2026, 12, 2, 0, 0, 0);
+        assertEquals(0.0, DateDiff.progress(start, target, start), 1e-9);
+        assertEquals(0.25, DateDiff.progress(start, target, dt(2026, 11, 29, 0, 0, 0)), 1e-9);
+        assertEquals(1.0, DateDiff.progress(start, target, target), 1e-9);
+        assertEquals("After the target it stays done", 1.0,
+                DateDiff.progress(start, target, dt(2030, 1, 1, 0, 0, 0)), 1e-9);
+        assertEquals("Before the start nothing is done", 0.0,
+                DateDiff.progress(start, target, dt(2026, 1, 1, 0, 0, 0)), 1e-9);
+    }
 }
