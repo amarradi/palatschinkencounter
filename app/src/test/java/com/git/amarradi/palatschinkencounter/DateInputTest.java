@@ -32,8 +32,8 @@ public class DateInputTest {
 
     @Test
     public void flexibleTimes() {
-        assertEquals(LocalTime.MIDNIGHT, DateInput.parseTime(""));
-        assertEquals(LocalTime.MIDNIGHT, DateInput.parseTime(null));
+        assertEquals(LocalTime.NOON, DateInput.parseTime(""));
+        assertEquals(LocalTime.NOON, DateInput.parseTime(null));
         assertEquals(LocalTime.of(8, 0), DateInput.parseTime("8"));
         assertEquals(LocalTime.of(8, 30), DateInput.parseTime("8:30"));
         assertEquals(LocalTime.of(8, 30), DateInput.parseTime("8.30"));

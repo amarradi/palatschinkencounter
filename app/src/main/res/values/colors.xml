@@ -51,6 +51,14 @@
     <color name="md_theme_dark_inverseOnSurface">#1E1B16</color>
     <color name="md_theme_dark_inverseSurface">#EAE1D8</color>
     <color name="md_theme_dark_primaryInverse">#7D5700</color>
+    <color name="countdown_red">#C62828</color>
+    <color name="countdown_orange">#E65100</color>
+    <color name="countdown_yellow">#C79100</color>
+    <color name="countdown_green">#2E7D32</color>
+    <color name="countdown_teal">#00796B</color>
+    <color name="countdown_blue">#1565C0</color>
+    <color name="countdown_purple">#6A1B9A</color>
+    <color name="countdown_pink">#AD1457</color>
     <color name="seed">#D6BB90</color>
     <color name="error">#BA1B1B</color>
 </resources>

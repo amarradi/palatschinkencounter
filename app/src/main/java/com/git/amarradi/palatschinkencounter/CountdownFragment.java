@@ -1,22 +1,30 @@
 package com.git.amarradi.palatschinkencounter;
 
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.git.amarradi.palatschinkencounter.adapter.RecyclerViewCountdownAdapter;
 import com.git.amarradi.palatschinkencounter.models.CountdownModel;
+import com.google.android.material.checkbox.MaterialCheckBox;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
@@ -130,12 +138,43 @@ public class CountdownFragment extends Fragment {
         TextInputEditText etTitle = form.findViewById(R.id.et_title);
         TextInputEditText etDate = form.findViewById(R.id.et_date);
         TextInputEditText etTime = form.findViewById(R.id.et_time);
+        MaterialCheckBox cbTime = form.findViewById(R.id.cb_time);
 
         if (existing != null) {
             etTitle.setText(existing.getTitle());
             etDate.setText(DateInput.DATE.format(existing.getTarget()));
-            etTime.setText(DateInput.TIME.format(existing.getTarget()));
+            if (existing.isTimeSet()) {
+                etTime.setText(DateInput.TIME.format(existing.getTarget()));
+            }
         }
+        // Without the check mark only the date counts, and the countdown runs until noon.
+        cbTime.setChecked(existing != null && existing.isTimeSet());
+        tilTime.setVisibility(cbTime.isChecked() ? View.VISIBLE : View.GONE);
+        cbTime.setOnCheckedChangeListener((b, checked) -> {
+            tilTime.setVisibility(checked ? View.VISIBLE : View.GONE);
+            tilTime.setError(null);
+            if (checked) {
+                etTime.requestFocus();
+            }
+        });
+
+        CountdownColor[] color = {existing != null ? existing.getColor() : CountdownColor.DEFAULT};
+        LinearLayout swatches = form.findViewById(R.id.color_swatches);
+        for (CountdownColor c : CountdownColor.values()) {
+            View swatch = new View(requireContext());
+            int size = dp(36);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
+            lp.setMargins(dp(6), 0, dp(6), 0);
+            swatch.setLayoutParams(lp);
+            swatch.setTag(c);
+            swatch.setContentDescription(getString(c.name));
+            swatch.setOnClickListener(v -> {
+                color[0] = c;
+                updateSwatches(swatches, c);
+            });
+            swatches.addView(swatch);
+        }
+        updateSwatches(swatches, color[0]);
 
         tilDate.setEndIconOnClickListener(v -> pickDate(etDate));
         tilTime.setEndIconOnClickListener(v -> pickTime(etTime));
@@ -154,7 +193,9 @@ public class CountdownFragment extends Fragment {
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String title = etTitle.getText() == null ? "" : etTitle.getText().toString().trim();
             LocalDate date = DateInput.parseDate(etDate.getText());
-            LocalTime time = DateInput.parseTime(etTime.getText());
+            boolean timeSet = cbTime.isChecked() && etTime.getText() != null
+                    && !etTime.getText().toString().trim().isEmpty();
+            LocalTime time = timeSet ? DateInput.parseTime(etTime.getText()) : DateInput.DEFAULT_TIME;
             tilTitle.setError(title.isEmpty() ? getString(R.string.countdown_title_missing) : null);
             tilDate.setError(date == null ? getString(R.string.countdown_date_invalid) : null);
             tilTime.setError(time == null ? getString(R.string.countdown_time_invalid) : null);
@@ -163,11 +204,44 @@ public class CountdownFragment extends Fragment {
             }
             long id = existing != null ? existing.getId() : store.newId();
             LocalDateTime created = existing != null ? existing.getCreated() : now();
-            store.save(new CountdownModel(id, title, LocalDateTime.of(date, time), created));
+            store.save(new CountdownModel(id, title, LocalDateTime.of(date, time), created, timeSet, color[0]));
             reload();
             dialog.dismiss();
         });
         return dialog;
+    }
+
+    /** Draws each color as a dot; the chosen one gets a ring around it. */
+    private void updateSwatches(LinearLayout swatches, CountdownColor selected) {
+        int onSurface = MaterialColors.getColor(swatches, com.google.android.material.R.attr.colorOnSurface);
+        for (int i = 0; i < swatches.getChildCount(); i++) {
+            View swatch = swatches.getChildAt(i);
+            CountdownColor c = (CountdownColor) swatch.getTag();
+            GradientDrawable dot = new GradientDrawable();
+            dot.setShape(GradientDrawable.OVAL);
+            if (c == CountdownColor.DEFAULT) {
+                dot.setColor(MaterialColors.getColor(swatches, com.google.android.material.R.attr.colorSurface));
+                dot.setStroke(dp(1), ColorUtils.setAlphaComponent(onSurface, 0x60));
+            } else {
+                dot.setColor(ContextCompat.getColor(requireContext(), c.color));
+            }
+            boolean isSelected = c == selected;
+            swatch.setSelected(isSelected);
+            if (isSelected) {
+                GradientDrawable ring = new GradientDrawable();
+                ring.setShape(GradientDrawable.OVAL);
+                ring.setStroke(dp(2), onSurface);
+                LayerDrawable layers = new LayerDrawable(new Drawable[]{ring, dot});
+                layers.setLayerInset(1, dp(5), dp(5), dp(5), dp(5));
+                swatch.setBackground(layers);
+            } else {
+                swatch.setBackground(dot);
+            }
+        }
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     private void delete(CountdownModel countdown) {
@@ -197,7 +271,7 @@ public class CountdownFragment extends Fragment {
     private void pickTime(TextInputEditText field) {
         LocalTime current = DateInput.parseTime(field.getText());
         if (current == null) {
-            current = LocalTime.MIDNIGHT;
+            current = DateInput.DEFAULT_TIME;
         }
         final int second = current.getSecond();
         MaterialTimePicker picker = new MaterialTimePicker.Builder()

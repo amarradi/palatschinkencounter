@@ -1,5 +1,6 @@
 * Neu: Countdowns – auf der Startseite zwischen Palatschinken zählen und Countdowns umschalten
-* Countdowns mit Titel anlegen, z. B. „Renteneintritt 01.01.2050“; Datum und Uhrzeit frei eintippen oder auswählen
-* Die verbleibende Zeit läuft live in Jahren, Monaten, Wochen, Tagen, Stunden, Minuten und Sekunden
-* Ein Fortschrittsbalken zeigt, wie viel der Zeit bis zum Ziel schon geschafft ist
-* Countdowns bearbeiten und löschen (mit Rückgängig)
+* Countdowns mit Titel und eigener Farbe anlegen, z. B. „Sommerurlaub 15.07.2027“
+* Datum frei eintippen oder auswählen; Uhrzeit optional (sonst 12:00 Uhr)
+* Die Zeit läuft live in Jahren, Monaten, Wochen, Tagen, Stunden, Minuten und Sekunden
+* Fortschrittsbalken bis zum Ziel
+* Bearbeiten und Löschen (mit Rückgängig)

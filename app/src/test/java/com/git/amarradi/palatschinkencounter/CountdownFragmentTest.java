@@ -11,6 +11,8 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.content.Context;
 import android.view.View;
+import android.widget.CheckBox;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
@@ -20,6 +22,7 @@ import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.git.amarradi.palatschinkencounter.models.CountdownModel;
+import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -149,8 +152,44 @@ public class CountdownFragmentTest {
                 List<CountdownModel> saved = store.load();
                 assertEquals(1, saved.size());
                 assertEquals("Renteneintritt", saved.get(0).getTitle());
-                assertEquals(LocalDateTime.of(2050, 1, 1, 0, 0), saved.get(0).getTarget());
+                assertEquals("Without a time the countdown runs until noon",
+                        LocalDateTime.of(2050, 1, 1, 12, 0), saved.get(0).getTarget());
+                assertFalse(saved.get(0).isTimeSet());
                 assertEquals(View.GONE, a.findViewById(R.id.countdown_empty).getVisibility());
+                assertEquals(a.getString(R.string.countdown_until, "01.01.2050"),
+                        ((TextView) firstCard(a).findViewById(R.id.countdown_subtitle)).getText().toString());
+            });
+        }
+    }
+
+    @Test
+    public void editor_timeIsOptionalWithCheckbox() {
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                AlertDialog dialog = fragment(a).showEditor(null);
+                CheckBox cb = dialog.findViewById(R.id.cb_time);
+                View tilTime = dialog.findViewById(R.id.til_time);
+                assertFalse("New countdowns start without a time", cb.isChecked());
+                assertEquals(View.GONE, tilTime.getVisibility());
+
+                cb.setChecked(true);
+                assertEquals(View.VISIBLE, tilTime.getVisibility());
+                ((TextInputEditText) dialog.findViewById(R.id.et_title)).setText("Zug");
+                ((TextInputEditText) dialog.findViewById(R.id.et_date)).setText("1.1.2050");
+                ((TextInputEditText) dialog.findViewById(R.id.et_time)).setText("8:30");
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                CountdownModel saved = store.load().get(0);
+                assertEquals(LocalDateTime.of(2050, 1, 1, 8, 30), saved.getTarget());
+                assertTrue(saved.isTimeSet());
+
+                AlertDialog edit = fragment(a).showEditor(saved);
+                CheckBox editCb = edit.findViewById(R.id.cb_time);
+                assertTrue(editCb.isChecked());
+                editCb.setChecked(false);
+                edit.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                assertEquals("Unchecking drops the time",
+                        LocalDateTime.of(2050, 1, 1, 12, 0), store.load().get(0).getTarget());
+                assertFalse(store.load().get(0).isTimeSet());
             });
         }
     }
@@ -174,6 +213,46 @@ public class CountdownFragmentTest {
                 assertEquals(View.VISIBLE, a.findViewById(R.id.countdown_empty).getVisibility());
             });
         }
+    }
+
+    @Test
+    public void editor_savesChosenColor_andCardUsesIt() {
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                AlertDialog dialog = fragment(a).showEditor(null);
+                LinearLayout swatches = dialog.findViewById(R.id.color_swatches);
+                assertEquals(CountdownColor.values().length, swatches.getChildCount());
+                assertTrue("Default is preselected", swatches.findViewWithTag(CountdownColor.DEFAULT).isSelected());
+
+                ((TextInputEditText) dialog.findViewById(R.id.et_title)).setText("Sommerurlaub");
+                ((TextInputEditText) dialog.findViewById(R.id.et_date)).setText("15.7.2027");
+                swatches.findViewWithTag(CountdownColor.TEAL).performClick();
+                assertTrue(swatches.findViewWithTag(CountdownColor.TEAL).isSelected());
+                assertFalse(swatches.findViewWithTag(CountdownColor.DEFAULT).isSelected());
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+
+                assertEquals(CountdownColor.TEAL, store.load().get(0).getColor());
+                MaterialCardView card = (MaterialCardView) firstCard(a);
+                assertEquals(a.getColor(R.color.countdown_teal), card.getStrokeColorStateList().getDefaultColor());
+
+                AlertDialog edit = fragment(a).showEditor(store.load().get(0));
+                LinearLayout editSwatches = edit.findViewById(R.id.color_swatches);
+                assertTrue("Editing shows the saved color", editSwatches.findViewWithTag(CountdownColor.TEAL).isSelected());
+                editSwatches.findViewWithTag(CountdownColor.DEFAULT).performClick();
+                edit.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                assertEquals(CountdownColor.DEFAULT, store.load().get(0).getColor());
+            });
+        }
+    }
+
+    @Test
+    public void store_unknownColorFallsBackToDefault() {
+        context.getSharedPreferences(MainActivity.SHARED_PREFS, MODE_PRIVATE).edit().putString(CountdownStore.COUNTDOWNS,
+                "[{\"id\":1,\"title\":\"A\",\"target\":\"2050-01-01T00:00\",\"color\":\"rainbow\"},"
+                        + "{\"id\":2,\"title\":\"B\",\"target\":\"2051-01-01T00:00\"}]").commit();
+        List<CountdownModel> all = store.load();
+        assertEquals(CountdownColor.DEFAULT, all.get(0).getColor());
+        assertEquals(CountdownColor.DEFAULT, all.get(1).getColor());
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.git.amarradi.palatschinkencounter.adapter;
 
+import android.content.Context;
 import android.content.res.Resources;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -8,11 +9,17 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.PluralsRes;
+import androidx.appcompat.content.res.AppCompatResources;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.git.amarradi.palatschinkencounter.CountdownColor;
 import com.git.amarradi.palatschinkencounter.DateDiff;
 import com.git.amarradi.palatschinkencounter.R;
 import com.git.amarradi.palatschinkencounter.models.CountdownModel;
+import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.time.LocalDateTime;
@@ -69,6 +76,7 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         CountdownModel item = items.get(position);
         holder.title.setText(item.getTitle());
+        holder.applyColor(item.getColor());
         holder.itemView.setOnClickListener(v -> onClick.accept(item));
         holder.update(item, now.get());
     }
@@ -82,7 +90,11 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
         }
     }
 
-    static String formatTarget(LocalDateTime target) {
+    static String formatTarget(CountdownModel item) {
+        LocalDateTime target = item.getTarget();
+        if (!item.isTimeSet()) {
+            return DATE_ONLY.format(target);
+        }
         return (target.getSecond() == 0 ? WITHOUT_SECONDS : WITH_SECONDS).format(target);
     }
 
@@ -108,11 +120,35 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
             seconds = itemView.findViewById(R.id.unit_seconds);
         }
 
+        /** Colors the frame, a light tint of the background and the progress bar; DEFAULT stays neutral. */
+        void applyColor(CountdownColor color) {
+            Context context = itemView.getContext();
+            MaterialCardView card = (MaterialCardView) itemView;
+            float density = context.getResources().getDisplayMetrics().density;
+            int surface = MaterialColors.getColor(card, com.google.android.material.R.attr.colorSurface);
+            if (color == CountdownColor.DEFAULT) {
+                card.setStrokeColor(AppCompatResources.getColorStateList(context, R.color.countdown_outline));
+                card.setStrokeWidth(Math.round(density));
+                card.setCardBackgroundColor(surface);
+                progress.setIndicatorColor(AppCompatResources.getColorStateList(context, R.color.countdown_label)
+                        .getDefaultColor());
+                progress.setTrackColor(AppCompatResources.getColorStateList(context, R.color.countdown_outline)
+                        .getDefaultColor());
+            } else {
+                int c = ContextCompat.getColor(context, color.color);
+                card.setStrokeColor(c);
+                card.setStrokeWidth(Math.round(2 * density));
+                card.setCardBackgroundColor(ColorUtils.blendARGB(surface, c, 0.10f));
+                progress.setIndicatorColor(c);
+                progress.setTrackColor(ColorUtils.setAlphaComponent(c, 0x40));
+            }
+        }
+
         void update(CountdownModel item, LocalDateTime now) {
             DateDiff diff = DateDiff.between(now, item.getTarget());
             Resources res = itemView.getResources();
             subtitle.setText(res.getString(diff.past ? R.string.countdown_since : R.string.countdown_until,
-                    formatTarget(item.getTarget())));
+                    formatTarget(item)));
             setUnit(years, R.plurals.countdown_unit_years, diff.years, false);
             setUnit(months, R.plurals.countdown_unit_months, diff.months, false);
             setUnit(weeks, R.plurals.countdown_unit_weeks, diff.weeks, false);

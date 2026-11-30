@@ -34,11 +34,14 @@ public final class DateInput {
         }
     }
 
-    /** An empty time means midnight; returns null only for invalid input. */
+    /** The time used when only a date is given. */
+    public static final LocalTime DEFAULT_TIME = LocalTime.NOON;
+
+    /** An empty time means {@link #DEFAULT_TIME} (noon); returns null only for invalid input. */
     @Nullable
     public static LocalTime parseTime(@Nullable CharSequence text) {
         if (text == null || text.toString().trim().isEmpty()) {
-            return LocalTime.MIDNIGHT;
+            return DEFAULT_TIME;
         }
         int[] parts = numbers(text, "[:.]+", 1, 3);
         if (parts == null) {

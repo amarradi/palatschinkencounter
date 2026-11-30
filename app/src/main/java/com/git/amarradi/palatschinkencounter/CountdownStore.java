@@ -42,9 +42,11 @@ public final class CountdownStore {
                     long id = o.getLong("id");
                     String title = o.getString("title");
                     LocalDateTime target = LocalDateTime.parse(o.getString("target"));
-                    result.add(o.has("created")
-                            ? new CountdownModel(id, title, target, LocalDateTime.parse(o.getString("created")))
-                            : new CountdownModel(id, title, target));
+                    LocalDateTime created = o.has("created")
+                            ? LocalDateTime.parse(o.getString("created"))
+                            : new CountdownModel(id, title, target).getCreated();
+                    result.add(new CountdownModel(id, title, target, created, o.optBoolean("timeSet", true),
+                            CountdownColor.of(o.optString("color"))));
                 } catch (DateTimeParseException e) {
                     Log.w("CountdownStore", "Skipping countdown with invalid date", e);
                 }
@@ -88,7 +90,9 @@ public final class CountdownStore {
                         .put("id", c.getId())
                         .put("title", c.getTitle())
                         .put("target", c.getTarget().toString())
-                        .put("created", c.getCreated().toString()));
+                        .put("created", c.getCreated().toString())
+                        .put("timeSet", c.isTimeSet())
+                        .put("color", c.getColor().key));
             }
         } catch (JSONException e) {
             throw new IllegalStateException(e);

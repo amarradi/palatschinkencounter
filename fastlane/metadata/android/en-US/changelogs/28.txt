@@ -1,5 +1,6 @@
 * New: countdowns – switch between counting pancakes and countdowns on the main screen
-* Create countdowns with a title, e.g. "Retirement 01.01.2050"; type the date and time freely or pick them
-* The remaining time counts live in years, months, weeks, days, hours, minutes and seconds
-* A progress bar shows how much of the time to the target has already passed
-* Edit and delete countdowns (with undo)
+* Create countdowns with a title and their own color, e.g. "Summer holiday 15.07.2027"
+* Type or pick the date; the time is optional (otherwise 12:00 noon)
+* The time counts live in years, months, weeks, days, hours, minutes and seconds
+* Progress bar towards the target
+* Edit and delete (with undo)

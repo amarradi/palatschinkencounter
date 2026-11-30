@@ -143,9 +143,20 @@
     <string name="countdown_date_hint">Date</string>
     <string name="countdown_time_hint">Time</string>
     <string name="countdown_date_placeholder" translatable="false">01.01.2050</string>
-    <string name="countdown_time_placeholder" translatable="false">00:00</string>
+    <string name="countdown_time_placeholder" translatable="false">12:00</string>
     <string name="countdown_pick_date">Pick date</string>
     <string name="countdown_pick_time">Pick time</string>
+    <string name="countdown_set_time">Set time (otherwise 12:00 noon)</string>
+    <string name="countdown_color">Color</string>
+    <string name="countdown_color_default">Default</string>
+    <string name="countdown_color_red">Red</string>
+    <string name="countdown_color_orange">Orange</string>
+    <string name="countdown_color_yellow">Yellow</string>
+    <string name="countdown_color_green">Green</string>
+    <string name="countdown_color_teal">Teal</string>
+    <string name="countdown_color_blue">Blue</string>
+    <string name="countdown_color_purple">Purple</string>
+    <string name="countdown_color_pink">Pink</string>
     <string name="countdown_save">Save</string>
     <string name="countdown_cancel">Cancel</string>
     <string name="countdown_delete">Delete</string>

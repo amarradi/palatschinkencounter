@@ -122,6 +122,17 @@
     <string name="countdown_time_hint">Uhrzeit</string>
     <string name="countdown_pick_date">Datum wählen</string>
     <string name="countdown_pick_time">Uhrzeit wählen</string>
+    <string name="countdown_set_time">Uhrzeit festlegen (sonst 12:00 Uhr)</string>
+    <string name="countdown_color">Farbe</string>
+    <string name="countdown_color_default">Standard</string>
+    <string name="countdown_color_red">Rot</string>
+    <string name="countdown_color_orange">Orange</string>
+    <string name="countdown_color_yellow">Gelb</string>
+    <string name="countdown_color_green">Grün</string>
+    <string name="countdown_color_teal">Türkis</string>
+    <string name="countdown_color_blue">Blau</string>
+    <string name="countdown_color_purple">Lila</string>
+    <string name="countdown_color_pink">Pink</string>
     <string name="countdown_save">Speichern</string>
     <string name="countdown_cancel">Abbrechen</string>
     <string name="countdown_delete">Löschen</string>
