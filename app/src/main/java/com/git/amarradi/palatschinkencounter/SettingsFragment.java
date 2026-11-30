@@ -4,8 +4,10 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.preference.CheckBoxPreference;
 import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
@@ -125,5 +127,13 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Shared
         super.onDestroy();
         Objects.requireNonNull(getPreferenceScreen().getSharedPreferences()).
                 unregisterOnSharedPreferenceChangeListener(this);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        // Keep the list clear of the navigation bar and display cutouts (Android 15+).
+        SystemBarInsets.apply(getListView());
     }
 }

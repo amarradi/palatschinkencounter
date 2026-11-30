@@ -4,7 +4,7 @@
     <PreferenceCategory android:title="@string/general_preference">
 
         <ListPreference
-            android:defaultValue="@string/lightmode_preference"
+            android:defaultValue="@string/system_preference_option_value"
             android:entries="@array/design_mode_preference_key"
             android:entryValues="@array/design_mode_preference_value"
             android:key="@string/theme_key"

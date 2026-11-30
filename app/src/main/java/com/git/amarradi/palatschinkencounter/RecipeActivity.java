@@ -37,6 +37,8 @@ public class RecipeActivity extends AppCompatActivity implements NotificationDia
         setTheme(R.style.Theme_Palatschinkencounter);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_recipe);
+        StatusBarBackground.apply(this);
+        SystemBarInsets.apply(this);
         setRequestedOrientation(SCREEN_ORIENTATION_UNSPECIFIED);
         TextView ingredients;
         ImageButton decrease;

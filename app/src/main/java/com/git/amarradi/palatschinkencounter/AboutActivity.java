@@ -25,6 +25,8 @@ public class AboutActivity extends AppCompatActivity {
         setTheme(R.style.Theme_Palatschinkencounter);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_about);
+        StatusBarBackground.apply(this);
+        SystemBarInsets.apply(this);
         setRequestedOrientation(SCREEN_ORIENTATION_UNSPECIFIED);
 
         TextView title = findViewById(R.id.tvAppName);

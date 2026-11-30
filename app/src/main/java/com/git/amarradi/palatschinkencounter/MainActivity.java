@@ -74,6 +74,8 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
 
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        StatusBarBackground.apply(this);
+        SystemBarInsets.apply(this);
         setRequestedOrientation(SCREEN_ORIENTATION_UNSPECIFIED);
         floatingActionButton = findViewById(R.id.floatingActionButton);
 
@@ -269,18 +271,19 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
 
     public void reset_counter() {
         Resources resources = getResources();
-        int undo = counter;
+        int undoCounter = counter;
+        String undoSaveDate = saveDate;
         counter = 0;
+        saveDate = "";
         tvSaveDate.setText("");
         updateViews();
         save_data();
         Snackbar snackbar = Snackbar.make(coordinatorLayout,resources.getString(R.string.reset),Snackbar.LENGTH_LONG);
-        snackbar.setAction(resources.getString(R.string.undo), new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                counter = undo;
-                updateViews();
-            }
+        snackbar.setAction(resources.getString(R.string.undo), v -> {
+            counter = undoCounter;
+            saveDate = undoSaveDate;
+            updateViews();
+            save_data();
         });
         snackbar.show();
     }

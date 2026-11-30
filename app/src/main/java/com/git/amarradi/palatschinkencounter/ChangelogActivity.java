@@ -32,6 +32,8 @@ public class ChangelogActivity extends AppCompatActivity {
         setTheme(R.style.Theme_Palatschinkencounter);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_changelog);
+        StatusBarBackground.apply(this);
+        SystemBarInsets.apply(this);
         setRequestedOrientation(SCREEN_ORIENTATION_UNSPECIFIED);
         tv_changelog = findViewById(R.id.tvChangeloghead);
         et_changelog = findViewById(R.id.etChangelog);
