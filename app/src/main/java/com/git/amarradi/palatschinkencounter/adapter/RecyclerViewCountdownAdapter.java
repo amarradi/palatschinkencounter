@@ -1,15 +1,17 @@
 package com.git.amarradi.palatschinkencounter.adapter;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.content.res.Resources;
+import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.PluralsRes;
-import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
 import androidx.recyclerview.widget.RecyclerView;
@@ -101,14 +103,20 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
     static class ViewHolder extends RecyclerView.ViewHolder {
         final TextView title;
         final TextView subtitle;
+        final ImageView icon;
+        final View dateUnits;
         final LinearProgressIndicator progress;
         final TextView status;
         final View years, months, weeks, days, hours, minutes, seconds;
+        /** Null until the first update, so the icon is only swapped when the state changes. */
+        private Boolean shownReached;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
             title = itemView.findViewById(R.id.countdown_title);
             subtitle = itemView.findViewById(R.id.countdown_subtitle);
+            icon = itemView.findViewById(R.id.countdown_icon);
+            dateUnits = itemView.findViewById(R.id.countdown_date_units);
             progress = itemView.findViewById(R.id.countdown_progress);
             status = itemView.findViewById(R.id.countdown_status);
             years = itemView.findViewById(R.id.unit_years);
@@ -120,28 +128,42 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
             seconds = itemView.findViewById(R.id.unit_seconds);
         }
 
-        /** Colors the frame, a light tint of the background and the progress bar; DEFAULT stays neutral. */
+        /**
+         * Tints the card, the icon badge, the clock tiles and the progress bar in the countdown's
+         * color; DEFAULT uses the theme's primary color on the neutral card surface.
+         */
         void applyColor(CountdownColor color) {
             Context context = itemView.getContext();
             MaterialCardView card = (MaterialCardView) itemView;
-            float density = context.getResources().getDisplayMetrics().density;
             int surface = MaterialColors.getColor(card, com.google.android.material.R.attr.colorSurfaceContainerLow);
-            if (color == CountdownColor.DEFAULT) {
-                card.setStrokeColor(AppCompatResources.getColorStateList(context, R.color.countdown_outline));
-                card.setStrokeWidth(Math.round(density));
-                card.setCardBackgroundColor(surface);
-                progress.setIndicatorColor(AppCompatResources.getColorStateList(context, R.color.countdown_label)
-                        .getDefaultColor());
-                progress.setTrackColor(AppCompatResources.getColorStateList(context, R.color.countdown_outline)
-                        .getDefaultColor());
-            } else {
-                int c = ContextCompat.getColor(context, color.color);
-                card.setStrokeColor(c);
-                card.setStrokeWidth(Math.round(2 * density));
-                card.setCardBackgroundColor(ColorUtils.blendARGB(surface, c, 0.10f));
-                progress.setIndicatorColor(c);
-                progress.setTrackColor(ColorUtils.setAlphaComponent(c, 0x40));
+            boolean neutral = color == CountdownColor.DEFAULT;
+            int accent = neutral
+                    ? MaterialColors.getColor(card, androidx.appcompat.R.attr.colorPrimary)
+                    : ContextCompat.getColor(context, color.color);
+            // The neutral card a step darker than the screen, so it doesn't melt into it.
+            int background = neutral
+                    ? MaterialColors.getColor(card, com.google.android.material.R.attr.colorSurfaceContainer)
+                    : ColorUtils.blendARGB(surface, accent, 0.12f);
+            int tile = ColorUtils.blendARGB(background, accent, neutral ? 0.10f : 0.14f);
+
+            card.setStrokeWidth(0);
+            card.setCardBackgroundColor(background);
+            icon.setBackground(shape(GradientDrawable.OVAL, ColorUtils.blendARGB(background, accent, 0.22f), 0));
+            icon.setImageTintList(ColorStateList.valueOf(accent));
+            float radius = 14 * context.getResources().getDisplayMetrics().density;
+            for (View unit : new View[]{hours, minutes, seconds}) {
+                unit.findViewById(R.id.unit_value).setBackground(shape(GradientDrawable.RECTANGLE, tile, radius));
             }
+            progress.setIndicatorColor(accent);
+            progress.setTrackColor(ColorUtils.blendARGB(background, accent, 0.22f));
+        }
+
+        private static GradientDrawable shape(int shape, int color, float radius) {
+            GradientDrawable d = new GradientDrawable();
+            d.setShape(shape);
+            d.setColor(color);
+            d.setCornerRadius(radius);
+            return d;
         }
 
         void update(CountdownModel item, LocalDateTime now) {
@@ -156,10 +178,24 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
             setUnit(hours, R.plurals.countdown_unit_hours, diff.hours, true);
             setUnit(minutes, R.plurals.countdown_unit_minutes, diff.minutes, true);
             setUnit(seconds, R.plurals.countdown_unit_seconds, diff.seconds, true);
+            // "0 years 0 months" says nothing: start with the first unit that is not zero.
+            boolean leading = true;
+            long[] values = {diff.years, diff.months, diff.weeks, diff.days};
+            View[] units = {years, months, weeks, days};
+            for (int i = 0; i < units.length; i++) {
+                leading &= values[i] == 0;
+                units[i].setVisibility(leading ? View.GONE : View.VISIBLE);
+            }
+            dateUnits.setVisibility(leading ? View.GONE : View.VISIBLE);
 
             double done = DateDiff.progress(item.getCreated(), item.getTarget(), now);
             progress.setProgressCompat((int) Math.floor(done * progress.getMax()), false);
-            status.setText(done >= 1
+            boolean reached = done >= 1;
+            if (shownReached == null || shownReached != reached) {
+                shownReached = reached;
+                icon.setImageResource(reached ? R.drawable.outline_task_alt_24 : R.drawable.outline_hourglass_24);
+            }
+            status.setText(reached
                     ? res.getString(R.string.countdown_reached)
                     : res.getString(R.string.countdown_progress, formatPercent(done),
                             DATE_ONLY.format(item.getCreated())));

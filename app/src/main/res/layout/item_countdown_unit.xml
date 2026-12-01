@@ -14,7 +14,7 @@
         android:fontFeatureSettings="tnum"
         android:includeFontPadding="false"
         android:textColor="?attr/colorOnSurface"
-        android:textSize="30sp" />
+        android:textSize="36sp" />
 
     <TextView
         android:id="@+id/unit_label"

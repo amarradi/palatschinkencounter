@@ -12,6 +12,7 @@ import static org.robolectric.Shadows.shadowOf;
 import android.content.Context;
 import android.view.View;
 import android.widget.CheckBox;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -25,8 +26,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.git.amarradi.palatschinkencounter.models.CountdownModel;
 import com.google.android.material.appbar.MaterialToolbar;
-import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.navigation.NavigationView;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -109,6 +110,30 @@ public class CountdownFragmentTest {
                 assertEquals("23", unit(card, R.id.unit_hours, R.id.unit_value));
                 assertEquals("59", unit(card, R.id.unit_minutes, R.id.unit_value));
                 assertEquals("59", unit(card, R.id.unit_seconds, R.id.unit_value));
+            });
+        }
+    }
+
+    @Test
+    public void leadingZeroUnits_areHidden() {
+        // 0 years, 0 months, 0 weeks, 4 days, 18:30:00 – a zero after the first unit stays.
+        store.save(new CountdownModel(1, "Birthday", LocalDateTime.of(2026, 12, 3, 18, 30)));
+        store.save(new CountdownModel(2, "Tonight", LocalDateTime.of(2026, 11, 29, 20, 0)));
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                firstCard(a);
+                RecyclerView rv = a.findViewById(R.id.rv_countdowns);
+                View birthday = rv.getChildAt(1); // sorted by target: "Tonight" comes first
+                assertEquals(View.GONE, birthday.findViewById(R.id.unit_years).getVisibility());
+                assertEquals(View.GONE, birthday.findViewById(R.id.unit_months).getVisibility());
+                assertEquals(View.GONE, birthday.findViewById(R.id.unit_weeks).getVisibility());
+                assertEquals(View.VISIBLE, birthday.findViewById(R.id.unit_days).getVisibility());
+                assertEquals("4", unit(birthday, R.id.unit_days, R.id.unit_value));
+
+                View tonight = rv.getChildAt(0);
+                assertEquals("Only the clock is left", View.GONE,
+                        tonight.findViewById(R.id.countdown_date_units).getVisibility());
+                assertEquals("20", unit(tonight, R.id.unit_hours, R.id.unit_value));
             });
         }
     }
@@ -249,8 +274,11 @@ public class CountdownFragmentTest {
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
 
                 assertEquals(CountdownColor.TEAL, store.load().get(0).getColor());
-                MaterialCardView card = (MaterialCardView) firstCard(a);
-                assertEquals(a.getColor(R.color.countdown_teal), card.getStrokeColorStateList().getDefaultColor());
+                View card = firstCard(a);
+                assertEquals(a.getColor(R.color.countdown_teal), ((ImageView) card.findViewById(R.id.countdown_icon))
+                        .getImageTintList().getDefaultColor());
+                assertEquals(a.getColor(R.color.countdown_teal), ((LinearProgressIndicator) card
+                        .findViewById(R.id.countdown_progress)).getIndicatorColor()[0]);
 
                 AlertDialog edit = fragment(a).showEditor(store.load().get(0));
                 LinearLayout editSwatches = edit.findViewById(R.id.color_swatches);
