@@ -18,6 +18,7 @@ import com.git.amarradi.palatschinkencounter.adapter.RecylerViewRecipeAdapter;
 import com.git.amarradi.palatschinkencounter.models.RecipeModel;
 
 import java.util.ArrayList;
+import java.util.Locale;
 
 public class RecipeActivity extends AppCompatActivity implements NotificationDialog.NotificationDialogListener{
 
@@ -42,7 +43,7 @@ public class RecipeActivity extends AppCompatActivity implements NotificationDia
         MaterialButton increase;
 
         ingredients = findViewById(R.id.ingredients_tv);
-        ingredients.setText(String.format(getResources().getString(R.string.pancake_ingredients), portions));
+        ingredients.setText(getResources().getQuantityString(R.plurals.pancake_ingredients, portions, portions));
 
         RecyclerView recyclerView_Ingredients = findViewById(R.id.recyclerView_ingredients);
 
@@ -54,7 +55,7 @@ public class RecipeActivity extends AppCompatActivity implements NotificationDia
         recyclerView_Ingredients.setLayoutManager(new LinearLayoutManager(this));
         RecyclerView recyclerView_Preparation = findViewById(R.id.RecyclerView_preparation);
 
-        setupPreparationModels();
+        setupPreparationModels(portions);
 
         RecylerViewRecipeAdapter recylerViewPreparationAdapter =
                 new RecylerViewRecipeAdapter(this, preparationModels);
@@ -65,22 +66,16 @@ public class RecipeActivity extends AppCompatActivity implements NotificationDia
         increase = findViewById(R.id.increase);
         increase.setOnClickListener(v -> {
             portions++;
-            ingredients.setText(String.format(getResources().getString(R.string.pancake_ingredients), portions));
-            ingredientsModels.clear();
-            recylerViewIngredientsAdapter.notifyDataSetChanged();
-            setupRecipeModels(portions);
+            showPortions(ingredients, recylerViewIngredientsAdapter, recylerViewPreparationAdapter);
         });
 
         decrease = findViewById(R.id.decrease);
         decrease.setOnClickListener(v -> {
             if(portions>1){
                 portions--;
-                ingredients.setText(String.format(getResources().getString(R.string.pancake_ingredients), portions));
-                ingredientsModels.clear();
-                recylerViewIngredientsAdapter.notifyDataSetChanged();
-                setupRecipeModels(portions);
+                showPortions(ingredients, recylerViewIngredientsAdapter, recylerViewPreparationAdapter);
             } else{
-                ingredients.setText(String.format(getResources().getString(R.string.pancake_ingredients), portions));
+                ingredients.setText(getResources().getQuantityString(R.plurals.pancake_ingredients, portions, portions));
                 NotificationDialog notificationDialog = new NotificationDialog();
                 notificationDialog.show(getSupportFragmentManager(),getResources().getString(R.string.notification));
             }
@@ -88,22 +83,45 @@ public class RecipeActivity extends AppCompatActivity implements NotificationDia
 
     }
 
-    public void setupRecipeModels(int person) {
-        Resources resources = getResources();
-        int[] ingredients = resources.getIntArray(R.array.Ingredients);
-        String[] strings_ingredients = resources.getStringArray(R.array.ingredients_array);
-        int count = 0;
-        for (String strings_ingredient : strings_ingredients) {
-            String s = String.format(strings_ingredient, ingredients[count]*person);
-            count++;
-            ingredientsModels.add(new RecipeModel(s));
-            }
+    /** Shows the header, ingredients and preparation steps for the current number of portions. */
+    @SuppressLint("NotifyDataSetChanged")
+    private void showPortions(TextView header, RecyclerView.Adapter<?> ingredientsAdapter,
+                              RecyclerView.Adapter<?> preparationAdapter) {
+        header.setText(getResources().getQuantityString(R.plurals.pancake_ingredients, portions, portions));
+        ingredientsModels.clear();
+        setupRecipeModels(portions);
+        ingredientsAdapter.notifyDataSetChanged();
+        preparationModels.clear();
+        setupPreparationModels(portions);
+        preparationAdapter.notifyDataSetChanged();
     }
 
-    private void setupPreparationModels() {
-        String[] strings_preparation = getResources().getStringArray(R.array.preparation_array);
-        for (String s : strings_preparation) {
-            preparationModels.add(new RecipeModel(s));
+    /** The ingredient lines, in the order of {@code R.array.Ingredients} (the amounts for one portion). */
+    private static final int[] INGREDIENT_LINES = {
+            R.plurals.ingredient_flour,
+            R.plurals.ingredient_eggs,
+            R.plurals.ingredient_milk,
+            R.plurals.ingredient_water,
+            R.plurals.ingredient_salt,
+            R.plurals.ingredient_oil,
+    };
+
+    public void setupRecipeModels(int person) {
+        Resources resources = getResources();
+        int[] amounts = resources.getIntArray(R.array.Ingredients);
+        for (int i = 0; i < INGREDIENT_LINES.length; i++) {
+            int amount = amounts[i] * person;
+            ingredientsModels.add(new RecipeModel(resources.getQuantityString(INGREDIENT_LINES[i], amount, amount)));
+        }
+    }
+
+    /** The steps; the first one says how many pancakes the batter makes, scaled with the portions. */
+    private void setupPreparationModels(int person) {
+        Resources resources = getResources();
+        int min = resources.getInteger(R.integer.pieces_min) * person;
+        int max = resources.getInteger(R.integer.pieces_max) * person;
+        for (String step : resources.getStringArray(R.array.preparation_array)) {
+            preparationModels.add(new RecipeModel(String.format(Locale.getDefault(), step, min, max)));
         }
     }
 

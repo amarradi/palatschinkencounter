@@ -18,5 +18,8 @@
         <item name="oil">1</item>
     </integer-array>
     <integer name="portions">1</integer>
+    <!-- How many pancakes one portion makes; scaled with the portions in the first preparation step. -->
+    <integer name="pieces_min">5</integer>
+    <integer name="pieces_max">6</integer>
 
 </resources>

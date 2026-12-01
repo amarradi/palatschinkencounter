@@ -41,18 +41,34 @@
     <string name="share">Über den Button in der rechten unteren Ecke des Palatschinkenzählers kann man seinen aktuellen Zählerstand mit Freunden teilen.</string>
     <string name="txt_menu_item_recipe">Das Palatschinkenrezept</string>
     <string name="txt_recipe_entry_txt">Rezept für die besten ungarischen Pfannkuchen vom Balaton</string>
-    <string-array name="ingredients_array">
-        <item>%1$d Gramm Weizenmehl (Typ 405)</item>
-        <item>%1$d Eier</item>
-        <item>%1$d ml Milch</item>
-        <item>%1$d ml Mineralwasser, vorzugsweise mit Kohlensäure</item>
-        <item>%1$d Prise Salz</item>
-        <item>%1$d Esslöffel Sonnenblumenöl</item>
-
-    </string-array>
+    <!-- One per ingredient, in the order of R.array.Ingredients -->
+    <plurals name="ingredient_flour">
+        <item quantity="one">%1$d Gramm Weizenmehl (Typ 405)</item>
+        <item quantity="other">%1$d Gramm Weizenmehl (Typ 405)</item>
+    </plurals>
+    <plurals name="ingredient_eggs">
+        <item quantity="one">%1$d Ei</item>
+        <item quantity="other">%1$d Eier</item>
+    </plurals>
+    <plurals name="ingredient_milk">
+        <item quantity="one">%1$d ml Milch</item>
+        <item quantity="other">%1$d ml Milch</item>
+    </plurals>
+    <plurals name="ingredient_water">
+        <item quantity="one">%1$d ml Mineralwasser, vorzugsweise mit Kohlensäure</item>
+        <item quantity="other">%1$d ml Mineralwasser, vorzugsweise mit Kohlensäure</item>
+    </plurals>
+    <plurals name="ingredient_salt">
+        <item quantity="one">%1$d Prise Salz</item>
+        <item quantity="other">%1$d Prisen Salz</item>
+    </plurals>
+    <plurals name="ingredient_oil">
+        <item quantity="one">%1$d Esslöffel Sonnenblumenöl</item>
+        <item quantity="other">%1$d Esslöffel Sonnenblumenöl</item>
+    </plurals>
     <string-array name="preparation_array">
-        <item>Als erstes bereite ich alle Zutaten vor. Mit einer Pfanne dieser Größe kann ich 5-6
-            Stück backen</item>
+        <item>Als erstes bereite ich alle Zutaten vor. Mit einer Pfanne dieser Größe kann ich
+            %1$d–%2$d Stück backen</item>
         <item>Ich mixe die Eier leicht, bis ein homogener Teig entstanden ist</item>
 
         <item>Ich mixe den Teig vorsichtig (bei niedriger Geschwindigkeit) weiter</item>
@@ -92,7 +108,10 @@
     <string name="about_title_faith">Das Wichtigste</string>
     <string name="about_title_open_source">Open Source</string>
 
-    <string name="pancake_ingredients">Zutaten für %1$d Portion</string>
+    <plurals name="pancake_ingredients">
+        <item quantity="one">Zutaten für %1$d Portion</item>
+        <item quantity="other">Zutaten für %1$d Portionen</item>
+    </plurals>
     <string name="pancake_preparation">Die Zubereitung</string>
     <string name="itsos">Dieses Projekt ist OpenSource und auf\n<a href="https://github.com/amarradi/palatschinkencounter">GitHub</a> zu finden.</string>
 

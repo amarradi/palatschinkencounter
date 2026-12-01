@@ -61,10 +61,10 @@ public class AppFlowTest {
             onView(withContentDescription(R.string.drawer_open)).perform(click());
             onView(withText(R.string.txt_menu_item_recipe)).perform(click());
             onView(withId(R.id.ingredients_tv))
-                    .check(matches(withText(context.getString(R.string.pancake_ingredients, 1))));
+                    .check(matches(withText(context.getResources().getQuantityString(R.plurals.pancake_ingredients, 1, 1))));
             onView(withId(R.id.increase)).perform(click());
             onView(withId(R.id.ingredients_tv))
-                    .check(matches(withText(context.getString(R.string.pancake_ingredients, 2))));
+                    .check(matches(withText(context.getResources().getQuantityString(R.plurals.pancake_ingredients, 2, 2))));
             onView(withId(R.id.decrease)).perform(click(), click());
             onView(withText(R.string.portionstoosmall)).check(matches(isDisplayed()));
             onView(withText(R.string.OK)).perform(click());

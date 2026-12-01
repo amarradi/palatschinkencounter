@@ -62,18 +62,35 @@
         the best decision of your life? <b>Have you given your life to Jesus?</b></string>
     <!-- recipe -->
 
-    <string-array name="ingredients_array">
-        <item>%1$d Gramm of wheat flour (Type 405)</item>
-        <item>%1$d eggs</item>
-        <item>%1$d ml of milk</item>
-        <item>%1$d ml mineral water preferably sparkling</item>
-        <item>%1$d pinch of salt</item>
-        <item>%1$d tablespoon of sunflower oil</item>
-    </string-array>
+    <!-- One per ingredient, in the order of R.array.Ingredients -->
+    <plurals name="ingredient_flour">
+        <item quantity="one">%1$d gram of wheat flour (Type 405)</item>
+        <item quantity="other">%1$d grams of wheat flour (Type 405)</item>
+    </plurals>
+    <plurals name="ingredient_eggs">
+        <item quantity="one">%1$d egg</item>
+        <item quantity="other">%1$d eggs</item>
+    </plurals>
+    <plurals name="ingredient_milk">
+        <item quantity="one">%1$d ml of milk</item>
+        <item quantity="other">%1$d ml of milk</item>
+    </plurals>
+    <plurals name="ingredient_water">
+        <item quantity="one">%1$d ml mineral water, preferably sparkling</item>
+        <item quantity="other">%1$d ml mineral water, preferably sparkling</item>
+    </plurals>
+    <plurals name="ingredient_salt">
+        <item quantity="one">%1$d pinch of salt</item>
+        <item quantity="other">%1$d pinches of salt</item>
+    </plurals>
+    <plurals name="ingredient_oil">
+        <item quantity="one">%1$d tablespoon of sunflower oil</item>
+        <item quantity="other">%1$d tablespoons of sunflower oil</item>
+    </plurals>
     <string-array name="preparation_array">
 
         <item>At first, I prepare myself all the ingredients. With a pan of this size I can bake
-            5-6 pieces</item>
+            %1$d–%2$d pieces</item>
         <item>I stir the eggs lightly until a homogeneous dough is formed</item>
 
         <item>I stir the dough carefully (at low speed) further</item>
@@ -102,9 +119,10 @@
     <string name="txt_menu_item_recipe">The pancake recipe</string>
 
 
-    <string name="pancake_ingredients">
-        Ingredients for %1$d portions
-    </string>
+    <plurals name="pancake_ingredients">
+        <item quantity="one">Ingredients for %1$d portion</item>
+        <item quantity="other">Ingredients for %1$d portions</item>
+    </plurals>
 
 
     <string name="pancake_preparation">The preparation</string>
