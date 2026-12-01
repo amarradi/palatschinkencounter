@@ -257,7 +257,7 @@ public class MainActivity extends AppCompatActivity implements WipeDataDialog.Wi
 
     private void sendFeedback() {
         Intent intent = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"));
-        intent.putExtra(Intent.EXTRA_EMAIL, new String[]{"info@palatschinkencounter.de"});
+        intent.putExtra(Intent.EXTRA_EMAIL, new String[]{"radischm@gmail.com"});
         intent.putExtra(Intent.EXTRA_SUBJECT, "Feedback");
         try {
             startActivity(intent);
