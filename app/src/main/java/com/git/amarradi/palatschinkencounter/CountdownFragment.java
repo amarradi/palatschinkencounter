@@ -300,11 +300,14 @@ public class CountdownFragment extends Fragment {
     }
 
     private void delete(CountdownModel countdown) {
+        boolean wasCollapsed = store.collapsed().contains(countdown.getId());
         store.delete(countdown.getId());
         reload();
         Snackbar.make(root, R.string.countdown_deleted, Snackbar.LENGTH_LONG)
                 .setAction(R.string.undo, v -> {
+                    // Brings the card back as it was, collapsed or not.
                     store.save(countdown);
+                    store.setCollapsed(countdown.getId(), wasCollapsed);
                     reload();
                 })
                 .show();

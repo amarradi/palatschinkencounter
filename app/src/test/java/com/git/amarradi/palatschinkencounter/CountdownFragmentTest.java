@@ -348,16 +348,6 @@ public class CountdownFragmentTest {
     }
 
     @Test
-    public void store_unknownColorFallsBackToDefault() {
-        context.getSharedPreferences(MainActivity.SHARED_PREFS, MODE_PRIVATE).edit().putString(CountdownStore.COUNTDOWNS,
-                "[{\"id\":1,\"title\":\"A\",\"target\":\"2050-01-01T00:00\",\"color\":\"rainbow\"},"
-                        + "{\"id\":2,\"title\":\"B\",\"target\":\"2051-01-01T00:00\"}]").commit();
-        List<CountdownModel> all = store.load();
-        assertEquals(CountdownColor.DEFAULT, all.get(0).getColor());
-        assertEquals(CountdownColor.DEFAULT, all.get(1).getColor());
-    }
-
-    @Test
     public void store_keepsSortedByDate() {
         store.save(new CountdownModel(1, "B", LocalDateTime.of(2050, 1, 1, 0, 0)));
         store.save(new CountdownModel(2, "A", LocalDateTime.of(2027, 1, 1, 0, 0)));

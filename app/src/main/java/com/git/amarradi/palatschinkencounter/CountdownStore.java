@@ -1,137 +1,113 @@
 package com.git.amarradi.palatschinkencounter;
 
+import static com.git.amarradi.palatschinkencounter.CountdownDatabase.COLLAPSED;
+import static com.git.amarradi.palatschinkencounter.CountdownDatabase.COLOR;
+import static com.git.amarradi.palatschinkencounter.CountdownDatabase.CREATED;
+import static com.git.amarradi.palatschinkencounter.CountdownDatabase.ID;
+import static com.git.amarradi.palatschinkencounter.CountdownDatabase.TABLE;
+import static com.git.amarradi.palatschinkencounter.CountdownDatabase.TARGET;
+import static com.git.amarradi.palatschinkencounter.CountdownDatabase.TIME_SET;
+import static com.git.amarradi.palatschinkencounter.CountdownDatabase.TITLE;
+
+import android.content.ContentValues;
 import android.content.Context;
-import android.content.SharedPreferences;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
 import android.util.Log;
 
 import com.git.amarradi.palatschinkencounter.models.CountdownModel;
 
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
-
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Keeps the countdowns as a JSON array in the app's shared preferences and their alarms in sync. */
+/** Keeps the countdowns in the SQLite database ({@link CountdownDatabase}) and their alarms in sync. */
 public final class CountdownStore {
 
-    public static final String COUNTDOWNS = "countdowns";
-    /** Ids of the countdowns whose card is collapsed to two lines. */
-    public static final String COLLAPSED = "countdowns_collapsed";
+    /** Fixed width with seconds, so that the stored text sorts by time. */
+    static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss");
 
-    private final SharedPreferences prefs;
+    private final CountdownDatabase database;
     private final Context context;
 
     public CountdownStore(Context context) {
         this.context = context.getApplicationContext();
-        prefs = context.getSharedPreferences(MainActivity.SHARED_PREFS, Context.MODE_PRIVATE);
+        database = CountdownDatabase.get(context);
     }
 
     /** All countdowns, sorted by target date (earliest first). */
     public List<CountdownModel> load() {
         List<CountdownModel> result = new ArrayList<>();
-        String json = prefs.getString(COUNTDOWNS, null);
-        if (json == null) {
-            return result;
-        }
-        try {
-            JSONArray array = new JSONArray(json);
-            for (int i = 0; i < array.length(); i++) {
-                JSONObject o = array.getJSONObject(i);
+        try (Cursor c = database.getReadableDatabase().query(TABLE,
+                new String[]{ID, TITLE, TARGET, CREATED, TIME_SET, COLOR},
+                null, null, null, null, TARGET + ", " + ID)) {
+            while (c.moveToNext()) {
                 try {
-                    long id = o.getLong("id");
-                    String title = o.getString("title");
-                    LocalDateTime target = LocalDateTime.parse(o.getString("target"));
-                    LocalDateTime created = o.has("created")
-                            ? LocalDateTime.parse(o.getString("created"))
-                            : new CountdownModel(id, title, target).getCreated();
-                    result.add(new CountdownModel(id, title, target, created, o.optBoolean("timeSet", true),
-                            CountdownColor.of(o.optString("color"))));
+                    result.add(new CountdownModel(c.getLong(0), c.getString(1),
+                            LocalDateTime.parse(c.getString(2)), LocalDateTime.parse(c.getString(3)),
+                            c.getInt(4) != 0, CountdownColor.of(c.getString(5))));
                 } catch (DateTimeParseException e) {
                     Log.w("CountdownStore", "Skipping countdown with invalid date", e);
                 }
             }
-        } catch (JSONException e) {
-            Log.e("CountdownStore", "Could not read countdowns", e);
         }
-        result.sort(Comparator.comparing(CountdownModel::getTarget));
         return result;
     }
 
-    /** Adds the countdown, or replaces the one with the same id. */
+    /** Adds the countdown, or replaces the one with the same id; a collapsed card stays collapsed. */
     public void save(CountdownModel countdown) {
-        List<CountdownModel> all = load();
-        all.removeIf(c -> c.getId() == countdown.getId());
-        all.add(countdown);
-        write(all);
+        ContentValues values = new ContentValues();
+        values.put(TITLE, countdown.getTitle());
+        values.put(TARGET, DATE_TIME.format(countdown.getTarget()));
+        values.put(CREATED, DATE_TIME.format(countdown.getCreated()));
+        values.put(TIME_SET, countdown.isTimeSet() ? 1 : 0);
+        values.put(COLOR, countdown.getColor().key);
+        SQLiteDatabase db = database.getWritableDatabase();
+        if (db.update(TABLE, values, ID + " = ?", id(countdown.getId())) == 0) {
+            values.put(ID, countdown.getId());
+            db.insertOrThrow(TABLE, null, values);
+        }
         CountdownAlarms.schedule(context, countdown);
     }
 
     public void delete(long id) {
-        List<CountdownModel> all = load();
-        all.removeIf(c -> c.getId() == id);
-        write(all);
+        database.getWritableDatabase().delete(TABLE, ID + " = ?", id(id));
         CountdownAlarms.cancel(context, id);
     }
 
-    /**
-     * Ids of the collapsed cards. Deleting a countdown keeps its id here, so undoing the delete
-     * brings the card back as it was.
-     */
+    /** Ids of the countdowns whose card is collapsed to two lines. */
     public Set<Long> collapsed() {
         Set<Long> ids = new HashSet<>();
-        for (String id : prefs.getStringSet(COLLAPSED, Collections.emptySet())) {
-            try {
-                ids.add(Long.parseLong(id));
-            } catch (NumberFormatException e) {
-                Log.w("CountdownStore", "Skipping invalid collapsed id " + id);
+        try (Cursor c = database.getReadableDatabase().query(TABLE, new String[]{ID},
+                COLLAPSED + " != 0", null, null, null, null)) {
+            while (c.moveToNext()) {
+                ids.add(c.getLong(0));
             }
         }
         return ids;
     }
 
     public void setCollapsed(long id, boolean collapsed) {
-        Set<String> ids = new HashSet<>(prefs.getStringSet(COLLAPSED, Collections.emptySet()));
-        if (collapsed) {
-            ids.add(String.valueOf(id));
-        } else {
-            ids.remove(String.valueOf(id));
-        }
-        prefs.edit().putStringSet(COLLAPSED, ids).apply();
+        ContentValues values = new ContentValues();
+        values.put(COLLAPSED, collapsed ? 1 : 0);
+        database.getWritableDatabase().update(TABLE, values, ID + " = ?", id(id));
     }
 
     public long newId() {
         long id = System.currentTimeMillis();
-        for (CountdownModel c : load()) {
-            if (c.getId() >= id) {
-                id = c.getId() + 1;
+        try (Cursor c = database.getReadableDatabase().rawQuery("SELECT MAX(" + ID + ") FROM " + TABLE, null)) {
+            if (c.moveToFirst() && !c.isNull(0) && c.getLong(0) >= id) {
+                id = c.getLong(0) + 1;
             }
         }
         return id;
     }
 
-    private void write(List<CountdownModel> all) {
-        JSONArray array = new JSONArray();
-        try {
-            for (CountdownModel c : all) {
-                array.put(new JSONObject()
-                        .put("id", c.getId())
-                        .put("title", c.getTitle())
-                        .put("target", c.getTarget().toString())
-                        .put("created", c.getCreated().toString())
-                        .put("timeSet", c.isTimeSet())
-                        .put("color", c.getColor().key));
-            }
-        } catch (JSONException e) {
-            throw new IllegalStateException(e);
-        }
-        prefs.edit().putString(COUNTDOWNS, array.toString()).apply();
+    private static String[] id(long id) {
+        return new String[]{String.valueOf(id)};
     }
 }
