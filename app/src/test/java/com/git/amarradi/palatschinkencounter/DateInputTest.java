@@ -47,4 +47,11 @@ public class DateInputTest {
         assertNull(DateInput.parseTime("x"));
         assertNull(DateInput.parseTime("1:2:3:4"));
     }
+
+    @Test
+    public void formatTime_showsSecondsOnlyWhenSet() {
+        assertEquals("19:00", DateInput.formatTime(LocalTime.of(19, 0)));
+        assertEquals("08:05", DateInput.formatTime(LocalTime.of(8, 5)));
+        assertEquals("08:30:15", DateInput.formatTime(LocalTime.of(8, 30, 15)));
+    }
 }

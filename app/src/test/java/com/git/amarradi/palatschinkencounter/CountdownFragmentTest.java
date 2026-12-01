@@ -361,6 +361,8 @@ public class CountdownFragmentTest {
             s.onActivity(a -> {
                 AlertDialog dialog = fragment(a).showEditor(original);
                 assertEquals("01.07.2027", ((TextInputEditText) dialog.findViewById(R.id.et_date)).getText().toString());
+                assertEquals("Seconds only when set", "08:00",
+                        ((TextInputEditText) dialog.findViewById(R.id.et_time)).getText().toString());
                 ((TextInputEditText) dialog.findViewById(R.id.et_time)).setText("9:15");
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
                 assertEquals(LocalDateTime.of(2027, 7, 1, 9, 15), store.load().get(0).getTarget());

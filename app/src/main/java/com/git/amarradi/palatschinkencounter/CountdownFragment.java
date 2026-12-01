@@ -185,7 +185,7 @@ public class CountdownFragment extends Fragment {
             etTitle.setText(existing.getTitle());
             etDate.setText(DateInput.DATE.format(existing.getTarget()));
             if (existing.isTimeSet()) {
-                etTime.setText(DateInput.TIME.format(existing.getTarget()));
+                etTime.setText(DateInput.formatTime(existing.getTarget()));
             }
         }
         // Without the check mark only the date counts, and the countdown runs until noon.
@@ -396,7 +396,7 @@ public class CountdownFragment extends Fragment {
                 .setHour(current.getHour())
                 .setMinute(current.getMinute())
                 .build();
-        picker.addOnPositiveButtonClickListener(v -> field.setText(DateInput.TIME.format(
+        picker.addOnPositiveButtonClickListener(v -> field.setText(DateInput.formatTime(
                 LocalTime.of(picker.getHour(), picker.getMinute(), second))));
         picker.show(getChildFragmentManager(), "countdown_time");
     }
