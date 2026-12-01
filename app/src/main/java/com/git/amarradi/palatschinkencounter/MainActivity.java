@@ -34,6 +34,8 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.core.splashscreen.SplashScreen;
 import androidx.core.view.GravityCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
@@ -190,6 +192,7 @@ public class MainActivity extends AppCompatActivity implements WipeDataDialog.Wi
         showMode(countdown);
         TextView version = navigationView.getHeaderView(0).findViewById(R.id.nav_header_version);
         version.setText(getString(R.string.nav_version, BuildConfig.VERSION_NAME));
+        keepHeaderBelowStatusBar(navigationView.getHeaderView(0));
 
         navigationView.setNavigationItemSelectedListener(item -> {
             int id = item.getItemId();
@@ -216,6 +219,21 @@ public class MainActivity extends AppCompatActivity implements WipeDataDialog.Wi
             // Only the two modes stay highlighted; the other entries are actions.
             return isMode;
         });
+    }
+
+    /**
+     * Edge-to-edge (Android 15+) lets the drawer reach behind the status bar. NavigationView
+     * passes the insets on to its header but does not pad it, so the header would be cut off.
+     */
+    private static void keepHeaderBelowStatusBar(View header) {
+        final int top = header.getPaddingTop();
+        ViewCompat.setOnApplyWindowInsetsListener(header, (v, windowInsets) -> {
+            int inset = windowInsets.getInsets(WindowInsetsCompat.Type.statusBars()
+                    | WindowInsetsCompat.Type.displayCutout()).top;
+            v.setPadding(v.getPaddingLeft(), top + inset, v.getPaddingRight(), v.getPaddingBottom());
+            return windowInsets;
+        });
+        ViewCompat.requestApplyInsets(header);
     }
 
     /** Light, dark or follow the system; applied immediately and remembered. */

@@ -66,6 +66,22 @@ public class NavigationDrawerTest {
     }
 
     @Test
+    public void header_staysBelowStatusBar() {
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                View header = navigation(a).getHeaderView(0);
+                int top = Math.round(24 * a.getResources().getDisplayMetrics().density);
+                WindowInsetsCompat insets = new WindowInsetsCompat.Builder()
+                        .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, 63, 0, 0))
+                        .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, 42))
+                        .build();
+                ViewCompat.dispatchApplyWindowInsets(a.findViewById(R.id.drawer_layout), insets);
+                assertEquals(top + 63, header.getPaddingTop());
+            });
+        }
+    }
+
+    @Test
     public void header_showsVersion() {
         try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
             s.onActivity(a -> {
