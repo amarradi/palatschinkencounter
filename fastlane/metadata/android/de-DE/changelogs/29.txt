@@ -1,7 +1,10 @@
-* Neu: Countdowns einklappen – zwei Zeilen mit Titel, Zieldatum und Restzeit
+* Neu: Countdowns einklappen – kompakt mit Titel, Zieldatum und Restzeit
+* Neu: Countdown als Bild teilen
 * Neues Design der Countdowns mit Uhr-Kacheln und Häkchen am Ziel
 * Einheiten mit 0 werden weggelassen
+* Lange Titel werden vollständig angezeigt
 * Navigation und Einstellungen im Seitenmenü
 * Info-Knopf erklärt die Countdowns
 * Übersichtlicherer Changelog und „Über die App“
 * Seitenmenü unter Android 15+ nicht mehr abgeschnitten
+* Countdowns werden in einer Datenbank gespeichert
