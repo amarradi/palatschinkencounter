@@ -9,6 +9,7 @@ import static org.robolectric.Shadows.shadowOf;
 import android.content.Context;
 import android.content.Intent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ListView;
 import android.widget.TextView;
 
@@ -77,6 +78,27 @@ public class NavigationDrawerTest {
                         .build();
                 ViewCompat.dispatchApplyWindowInsets(a.findViewById(R.id.drawer_layout), insets);
                 assertEquals(top + 63, header.getPaddingTop());
+            });
+        }
+    }
+
+    @Test
+    @Config(sdk = 35)
+    public void statusBarStrip_isDrawnBehindTheDrawer() {
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                View drawer = a.findViewById(R.id.drawer_layout);
+                WindowInsetsCompat insets = new WindowInsetsCompat.Builder()
+                        .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, 63, 0, 0))
+                        .build();
+                ViewCompat.dispatchApplyWindowInsets(drawer, insets);
+                // Painted as the DrawerLayout's own background, so the drawer and scrim cover it.
+                StatusBarBackground.StripDrawable strip =
+                        (StatusBarBackground.StripDrawable) drawer.getBackground();
+                assertEquals(63, strip.getHeight());
+                // No overlay above the drawer in the window decor.
+                ViewGroup decor = (ViewGroup) a.getWindow().getDecorView();
+                assertEquals(1, decor.getChildCount());
             });
         }
     }

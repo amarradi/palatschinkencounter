@@ -92,7 +92,7 @@ public class MainActivity extends AppCompatActivity implements WipeDataDialog.Wi
         setContentView(R.layout.activity_main);
         setSupportActionBar(findViewById(R.id.toolbar));
         setTitle(R.string.app_name);
-        StatusBarBackground.apply(this);
+        StatusBarBackground.applyBehind(this, findViewById(R.id.drawer_layout));
         setRequestedOrientation(SCREEN_ORIENTATION_UNSPECIFIED);
         floatingActionButton = findViewById(R.id.floatingActionButton);
 
