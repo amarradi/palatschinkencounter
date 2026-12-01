@@ -2,11 +2,11 @@ package com.git.amarradi.palatschinkencounter;
 
 import static android.content.Context.MODE_PRIVATE;
 import static androidx.test.espresso.Espresso.onView;
-import static androidx.test.espresso.Espresso.openActionBarOverflowOrOptionsMenu;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.longClick;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
+import static androidx.test.espresso.matcher.ViewMatchers.withContentDescription;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 
@@ -56,11 +56,10 @@ public class AppFlowTest {
     }
 
     @Test
-    public void navigateToSettingsAndRecipe() {
+    public void navigateToRecipeFromDrawer() {
         try (ActivityScenario<MainActivity> ignored = ActivityScenario.launch(MainActivity.class)) {
-            onView(withId(R.id.item_setting)).perform(click());
-            // Category and preference share the title, so tap the unique summary
-            onView(withText(R.string.recipe_summary)).perform(click());
+            onView(withContentDescription(R.string.drawer_open)).perform(click());
+            onView(withText(R.string.txt_menu_item_recipe)).perform(click());
             onView(withId(R.id.ingredients_tv))
                     .check(matches(withText(context.getString(R.string.pancake_ingredients, 1))));
             onView(withId(R.id.increase)).perform(click());

@@ -7,8 +7,9 @@ import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatDialogFragment;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class WipeDataDialog extends AppCompatDialogFragment {
     private WipeDialogListener listener;
@@ -16,7 +17,7 @@ public class WipeDataDialog extends AppCompatDialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity(), R.style.MyAlertDialogTheme);
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireActivity());
         builder.setTitle(getResources().getString(R.string.attention))
                 .setIcon(R.drawable.logo_psc_512_transparent)
                 .setMessage(getResources().getString(R.string.resetMessage))

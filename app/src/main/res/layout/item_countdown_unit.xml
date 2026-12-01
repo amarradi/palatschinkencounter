@@ -21,8 +21,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
-        android:letterSpacing="0.08"
         android:textAllCaps="true"
-        android:textColor="@color/countdown_label"
-        android:textSize="10sp" />
+        android:textAppearance="?attr/textAppearanceLabelSmall"
+        android:textColor="?attr/colorOnSurfaceVariant" />
 </LinearLayout>

@@ -205,7 +205,7 @@ public class CountdownFragment extends Fragment {
                 .setPositiveButton(R.string.countdown_save, null)
                 .setNegativeButton(R.string.countdown_cancel, null);
         if (existing != null) {
-            builder.setNeutralButton(R.string.countdown_delete, (d, w) -> delete(existing));
+            builder.setNeutralButton(R.string.countdown_delete, (d, w) -> confirmDelete(existing));
         }
         AlertDialog dialog = builder.show();
 
@@ -286,6 +286,17 @@ public class CountdownFragment extends Fragment {
     private void openNotificationSettings() {
         startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                 .putExtra(Settings.EXTRA_APP_PACKAGE, requireContext().getPackageName()));
+    }
+
+    /** Asks before deleting; the countdown is only removed after the user confirms. */
+    @VisibleForTesting
+    AlertDialog confirmDelete(CountdownModel countdown) {
+        return new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.countdown_delete_title)
+                .setMessage(getString(R.string.countdown_delete_message, countdown.getTitle()))
+                .setPositiveButton(R.string.countdown_delete, (d, w) -> delete(countdown))
+                .setNegativeButton(R.string.countdown_cancel, null)
+                .show();
     }
 
     private void delete(CountdownModel countdown) {

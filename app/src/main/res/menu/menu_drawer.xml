@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group
+        android:id="@+id/nav_group_modes"
+        android:checkableBehavior="single">
+        <item
+            android:id="@+id/nav_pancakes"
+            android:icon="@drawable/ic_baseline_numbers_24"
+            android:title="@string/mode_pancakes" />
+        <item
+            android:id="@+id/nav_countdowns"
+            android:icon="@drawable/outline_hourglass_24"
+            android:title="@string/mode_countdown" />
+    </group>
+    <!-- Former settings screen: actions that open a dialog or another screen. -->
+    <group android:id="@+id/nav_group_more">
+        <item
+            android:id="@+id/nav_theme"
+            android:icon="@drawable/ic_dn_switch"
+            android:title="@string/theme_preference" />
+        <item
+            android:id="@+id/nav_recipe"
+            android:icon="@drawable/ic_baseline_description_24"
+            android:title="@string/txt_menu_item_recipe" />
+        <item
+            android:id="@+id/nav_feedback"
+            android:icon="@drawable/ic_baseline_mail_24"
+            android:title="@string/send_feedback" />
+        <item
+            android:id="@+id/nav_about"
+            android:icon="@drawable/ic_baseline_emoji_emotions_24"
+            android:title="@string/about" />
+        <item
+            android:id="@+id/nav_changelog"
+            android:icon="@drawable/outline_info_24"
+            android:title="@string/changelogActivity" />
+    </group>
+</menu>

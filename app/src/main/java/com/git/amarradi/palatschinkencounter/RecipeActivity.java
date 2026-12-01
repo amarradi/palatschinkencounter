@@ -3,20 +3,16 @@ package com.git.amarradi.palatschinkencounter;
 import static android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
 
 import android.annotation.SuppressLint;
-import android.content.Intent;
 import android.content.res.Resources;
-import android.graphics.Typeface;
 import android.os.Bundle;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
-import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.button.MaterialButton;
 
 import com.git.amarradi.palatschinkencounter.adapter.RecylerViewRecipeAdapter;
 import com.git.amarradi.palatschinkencounter.models.RecipeModel;
@@ -34,24 +30,18 @@ public class RecipeActivity extends AppCompatActivity implements NotificationDia
     @SuppressLint({"ResourceAsColor", "StringFormatInvalid", "NotifyDataSetChanged"})
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
-        setTheme(R.style.Theme_Palatschinkencounter);
+        setTheme(R.style.Theme_Palatschinkencounter_NoActionBar);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_recipe);
+        PageToolbar.setUp(this);
         StatusBarBackground.apply(this);
         SystemBarInsets.apply(this);
         setRequestedOrientation(SCREEN_ORIENTATION_UNSPECIFIED);
         TextView ingredients;
-        ImageButton decrease;
-        ImageButton increase;
+        MaterialButton decrease;
+        MaterialButton increase;
 
         ingredients = findViewById(R.id.ingredients_tv);
-        Typeface typeface_regular = getResources().getFont(R.font.opensans_regular);
-        Typeface typeface_bold = getResources().getFont(R.font.opensans_bold);
-        TextView recipe_head = findViewById(R.id.recipe_head_tv);
-        recipe_head.setTypeface(typeface_bold);
-
-        ingredients.setTypeface(typeface_regular);
-
         ingredients.setText(String.format(getResources().getString(R.string.pancake_ingredients), portions));
 
         RecyclerView recyclerView_Ingredients = findViewById(R.id.recyclerView_ingredients);
@@ -96,29 +86,6 @@ public class RecipeActivity extends AppCompatActivity implements NotificationDia
             }
         });
 
-    }
-
-
-
-
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        MenuInflater inflater = getMenuInflater();
-        inflater.inflate(R.menu.menu_setting, menu);
-
-        return true;
-    }
-
-
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.item_setting) {
-            Intent intentSetting = new Intent(this, SettingActivity.class);
-            startActivity(intentSetting);
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
     }
 
     public void setupRecipeModels(int person) {

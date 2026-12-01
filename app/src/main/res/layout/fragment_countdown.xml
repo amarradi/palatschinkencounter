@@ -19,11 +19,8 @@
             android:layout_marginHorizontal="16dp"
             android:layout_marginTop="10dp"
             android:visibility="gone"
-            app:cardBackgroundColor="?attr/colorSurface"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="0dp"
-            app:strokeColor="@color/countdown_label"
-            app:strokeWidth="1dp"
+            style="?attr/materialCardViewFilledStyle"
+            app:cardBackgroundColor="?attr/colorSecondaryContainer"
             tools:visibility="visible">
 
             <LinearLayout
@@ -40,18 +37,17 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/countdown_notifications_off"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textSize="13sp" />
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="?attr/colorOnSecondaryContainer" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/notification_allow"
-                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    style="?attr/borderlessButtonStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:text="@string/countdown_notifications_allow"
-                    android:textAllCaps="false"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textColor="?attr/colorOnSecondaryContainer" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -79,18 +75,17 @@
         <ImageView
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:alpha="0.4"
             android:importantForAccessibility="no"
+            app:tint="?attr/colorOnSurfaceVariant"
             app:srcCompat="@drawable/outline_hourglass_24" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:fontFamily="@font/opensans_bold"
             android:text="@string/countdown_empty_title"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="18sp" />
+            android:textAppearance="?attr/textAppearanceTitleLarge"
+            android:textColor="?attr/colorOnSurface" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -98,7 +93,8 @@
             android:layout_marginTop="4dp"
             android:gravity="center"
             android:text="@string/countdown_empty_text"
-            android:textColor="@color/countdown_label" />
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
 
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
@@ -106,10 +102,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
-        android:layout_margin="24dp"
+        android:layout_margin="16dp"
         android:text="@string/countdown_add"
-        android:textColor="?attr/colorSurface"
-        app:backgroundTint="?attr/colorOnSurface"
-        app:icon="@drawable/round_add_24"
-        app:iconTint="?attr/colorSurface" />
+        app:icon="@drawable/round_add_24" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

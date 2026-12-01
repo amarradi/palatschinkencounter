@@ -125,7 +125,7 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
             Context context = itemView.getContext();
             MaterialCardView card = (MaterialCardView) itemView;
             float density = context.getResources().getDisplayMetrics().density;
-            int surface = MaterialColors.getColor(card, com.google.android.material.R.attr.colorSurface);
+            int surface = MaterialColors.getColor(card, com.google.android.material.R.attr.colorSurfaceContainerLow);
             if (color == CountdownColor.DEFAULT) {
                 card.setStrokeColor(AppCompatResources.getColorStateList(context, R.color.countdown_outline));
                 card.setStrokeWidth(Math.round(density));

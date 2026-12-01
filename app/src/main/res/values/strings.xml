@@ -4,16 +4,11 @@
     <string name="bibleverse">\'Go thy way, eat thy bread with joy, and drink thy wine with a
         merry heart; for God hath already accepted thy works.\' Ecclesiastes 9:7</string>
     <string name="btnCounter">+1</string>
-    <string name="settings">settings</string>
-    <string name="send_feedback">send feedback</string>
-    <string name="send_feedback_summary">Report a technical issues or submit new
-        features</string>
-    <string name="general_preference">General</string>
+    <string name="send_feedback">Send feedback</string>
     <string name="theme_active">Disable darkmode by unsetting the checkbox</string>
     <string name="theme_deactive">Enable darkmode by setting the checkbox</string>
-    <string name="version_preference" translatable="false">Version</string>
+    <string name="nav_version" translatable="false">Version %1$s</string>
 
-    <string name="theme_summary">Toggle between dark and light theme</string>
     <string name="txViewCounterState">0</string>
     <string name="textviewComplain">Pancake count</string>
 
@@ -21,7 +16,6 @@
     <string name="resetMessage">Do you really want to reset the counter?</string>
 
     <!-- Key name for theme preference in SharedPreferences -->
-    <string name="theme_key" translatable="false">theme</string>
     <!-- Value in SharedPreferences for lightmode option -->
     <string name="lightmode_preference_option_value" translatable="false">lightmode</string>
     <!-- Value in SharedPreferences for darkmode option -->
@@ -33,17 +27,23 @@
     <string name="cancel" tools:ignore="ButtonCase">NO</string>
     <string name="resetOK">YES</string>
     <string name="about">About the App</string>
-    <string name="about_summary">What I want to tell about this app</string>
     <string name="image">image</string>
     <string name="reset">reset counter</string>
     <string name="version" translatable="false">%1$s</string>
     <string name="share_counter">I have eaten %1$s pancakes</string>
     <string name="havefun">have fun :-)</string>
-    <string name="share">You can share your current meter reading with friends using the new button in the bottom right corner.</string>
+    <string name="share">You can share your current meter reading with friends using the button in the bottom right corner of the pancake counter.</string>
     <string name="resethowto">It is not necessary and under absolutely no circumstances recommended to ever reset the counter. If you want to do it anyway, you should tap and hold your counter on the home page. After resetting the counter and letting the time to undo the counter elapse, the counter will be permanently deleted.</string>
     <string name="intention">If you like pancakes, then of course they should be the best in the
         world. With the pancake counter and the recipe, everyone is now able to prepare the best
-        pancakes in the world and even track them.</string>
+        pancakes in the world and even track them. The recipe adjusts its amounts to the number of
+        portions you want to bake.</string>
+    <string name="countdowns_about">New in version 2.1: countdowns. Use the switch at the top of the
+        home screen to change between counting pancakes and your countdowns. Create a countdown for
+        any date you are looking forward to, with an optional time and a color of its own. The
+        remaining time runs live down to the second, a progress bar shows how much of the waiting is
+        already done, and a notification tells you as soon as the moment has come. Tap a countdown
+        to edit or delete it.</string>
     <string name="really_important">We always choose the best in life, it is the same with
         hungarian pancakes. We never satisfy ourselves with the second best pancakes.
         It is the same in our own lives. Only the best is just good enough. Have you already made
@@ -88,7 +88,6 @@
     </string-array>
     <string name="thanks">Thank you dad for the recipe.</string>
     <string name="txt_menu_item_recipe">The pancake recipe</string>
-    <string name="recipe_summary">The recipe for the best pancakes ever</string>
 
 
     <string name="pancake_ingredients">
@@ -103,14 +102,10 @@
 
     <string name="changelogActivity" translatable="false">Changelog</string>
 
-    <string name="recipe_preference">The pancake recipe</string>
     <string name="txt_recipe_entry_txt">Recipe for the best hungarian pancakes from the
         Balaton</string>
 
     <string name="theme_preference">Theme</string>
-    <string name="darkmode_preference" translatable="false">darkmode</string>
-    <string name="lightmode_preference" translatable="false">lightmode</string>
-    <string name="system_preference" translatable="false">system</string>
     <string name="lightmode_preference_key">lightmode</string>
     <string name="darkmode_preference_key">darkmode</string>
     <string name="system_preference_key">follow system (standard)</string>
@@ -165,6 +160,8 @@
     <string name="countdown_save">Save</string>
     <string name="countdown_cancel">Cancel</string>
     <string name="countdown_delete">Delete</string>
+    <string name="countdown_delete_title">Delete countdown?</string>
+    <string name="countdown_delete_message">„%1$s“ will be deleted.</string>
     <string name="countdown_deleted">Countdown deleted</string>
     <string name="countdown_title_missing">Please enter a title</string>
     <string name="countdown_date_invalid">Unknown date, e.g. 1.1.2050</string>
@@ -182,6 +179,10 @@
     <plurals name="countdown_unit_seconds"><item quantity="one">second</item><item quantity="other">seconds</item></plurals>
     <string name="mode_pancakes">Pancakes</string>
     <string name="mode_countdown">Countdowns</string>
+    <string name="drawer_open">Open navigation</string>
+    <string name="drawer_close">Close navigation</string>
+    <string name="no_mail_app">No email app found</string>
+    <string name="navigate_up">Back</string>
     <string name="countdown_progress">%1$s%% done · started %2$s</string>
     <string name="countdown_reached">Reached</string>
 </resources>

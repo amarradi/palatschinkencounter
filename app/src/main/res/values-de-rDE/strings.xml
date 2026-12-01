@@ -3,12 +3,7 @@
     <string name="btnCounter">+1</string>
     <string name="bibleverse">\'Also: Iss dein Brot mit Freude, und trink deinen Wein mit frohem
         Herzen! Denn schon längst hat Gott Gefallen an deinem Tun.\' Prediger 9:7</string>
-    <string name="settings">Einstellungen</string>
     <string name="send_feedback">Feedback geben</string>
-    <string name="send_feedback_summary">Melden Sie ein technisches Problem oder reichen Sie eine neue
-        Funktion ein</string>
-    <string name="general_preference">Allgemein</string>
-    <string name="theme_summary">Umschalten zwischen dunkel und hell</string>
     <string name="theme_active">Deaktivieren Sie den Darkmode durch Deaktivieren des Kontrollkästchens</string>
     <string name="theme_deactive">Aktivieren Sie den Darkmode, indem Sie das Kontrollkästchen
     aktivieren</string>
@@ -21,13 +16,20 @@
     <string name="resetMessage">Möchten Sie den Zähler wirklich zurücksetzen?</string>
     <string name="intention">Wenn man Palatschinken mag, dann sollten das natürlich die besten der
     Welt sein. Mit dem Palatschinkencounter und dem Rezept ist jetzt jeder in der Lage die besten
-    Palatschinken der Welt zuzubereiten und sogar mitzuzählen.</string>
+    Palatschinken der Welt zuzubereiten und sogar mitzuzählen. Das Rezept rechnet die Mengen
+    passend zur gewünschten Anzahl an Portionen um.</string>
+    <string name="countdowns_about">Neu in Version 2.1: Countdowns. Über den Schalter oben auf der
+        Startseite wechselst du zwischen dem Palatschinkenzähler und deinen Countdowns. Lege für
+        jedes Datum, auf das du dich freust, einen Countdown an – mit optionaler Uhrzeit und einer
+        eigenen Farbe. Die verbleibende Zeit läuft live bis auf die Sekunde, ein Fortschrittsbalken
+        zeigt, wie viel vom Warten schon geschafft ist, und eine Benachrichtigung meldet sich, sobald
+        es so weit ist. Tippe auf einen Countdown, um ihn zu bearbeiten oder zu löschen.</string>
     <string name="really_important">Wir entscheiden uns im Leben doch immer für das Beste,
         so ist es auch bei den ungarischen Palatschinken. Wir geben uns nie mit den zweitbesten
         Palatschinken zufrieden. Im eigenen Leben ist das doch genauso. Nur das beste ist gerade
         gut genug. Hast du die beste Entscheidung deines Lebens bereits getroffen? <b>Hast Du
             dein Leben Jesus übergeben?</b></string>
-    <string name="share">Über den neuen Button in der rechten unteren Ecke kann man seinen aktuellen Zählerstand mit Freunden teilen.</string>
+    <string name="share">Über den Button in der rechten unteren Ecke des Palatschinkenzählers kann man seinen aktuellen Zählerstand mit Freunden teilen.</string>
     <string name="txt_menu_item_recipe">Das Palatschinkenrezept</string>
     <string name="txt_recipe_entry_txt">Rezept für die besten ungarischen Pfannkuchen vom Balaton</string>
     <string-array name="ingredients_array">
@@ -72,7 +74,6 @@
     </string-array>
     <string name="thanks">Danke Papa für das Rezept</string>
     <string name="about">Über die App</string>
-    <string name="about_summary">Was ich über diese App sagen möchte</string>
     <string name="image">Bild</string>
     <string name="reset">Zähler zurückgesetzt</string>
     <string name="havefun">Habt Spaß :-)</string>
@@ -82,12 +83,10 @@
     <string name="itsos">Dieses Projekt ist OpenSource und auf\n
         <a href="https://github.com/amarradi/palatschinkencounter">GitHub</a> zu finden.</string>
 
-    <string name="recipe_summary">Das Rezept für die weltbesten Palatschinken</string>
 
 
     <string name="change">Changelog der aktuellen Version und Lizenzen</string>
-    <string name="recipe_preference">Das Palatschinkenrezept</string>
-    <string name="resethowto">Es ist nicht nötig und unter absolut keinem Umstand empfohlen den Zähler jemals zurückzusetzen. Falls Du es trotzdem machen möchtet, muss du auf der Startseite auf deinen Zähler tippen und halten. </string>
+    <string name="resethowto">Es ist nicht nötig und unter absolut keinem Umstand empfohlen den Zähler jemals zurückzusetzen. Falls Du es trotzdem machen möchtet, musst du auf der Startseite auf deinen Zähler tippen und halten. Das Zurücksetzen lässt sich kurz rückgängig machen, danach ist der Zählerstand endgültig gelöscht.</string>
 
 
     <string name="theme_preference">Farbschema</string>
@@ -141,6 +140,8 @@
     <string name="countdown_save">Speichern</string>
     <string name="countdown_cancel">Abbrechen</string>
     <string name="countdown_delete">Löschen</string>
+    <string name="countdown_delete_title">Countdown löschen?</string>
+    <string name="countdown_delete_message">„%1$s“ wird gelöscht.</string>
     <string name="countdown_deleted">Countdown gelöscht</string>
     <string name="countdown_title_missing">Bitte einen Titel eingeben</string>
     <string name="countdown_date_invalid">Unbekanntes Datum, z. B. 1.1.2050</string>
@@ -158,6 +159,10 @@
     <plurals name="countdown_unit_seconds"><item quantity="one">Sekunde</item><item quantity="other">Sekunden</item></plurals>
     <string name="mode_pancakes">Palatschinken</string>
     <string name="mode_countdown">Countdowns</string>
+    <string name="drawer_open">Navigation öffnen</string>
+    <string name="drawer_close">Navigation schließen</string>
+    <string name="no_mail_app">Keine E-Mail-App gefunden</string>
+    <string name="navigate_up">Zurück</string>
     <string name="countdown_progress">%1$s %% geschafft · gestartet am %2$s</string>
     <string name="countdown_reached">Ziel erreicht</string>
 </resources>

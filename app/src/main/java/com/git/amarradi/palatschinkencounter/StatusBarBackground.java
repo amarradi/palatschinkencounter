@@ -16,7 +16,7 @@ import com.google.android.material.color.MaterialColors;
 /**
  * From Android 15 (API 35) apps are drawn edge-to-edge and {@code android:statusBarColor}
  * is ignored, so the area behind the status bar shows the white window background.
- * This paints that area in the action bar color instead.
+ * This paints that area in the top app bar color instead.
  */
 public final class StatusBarBackground {
 
@@ -30,9 +30,9 @@ public final class StatusBarBackground {
         ViewGroup decor = (ViewGroup) activity.getWindow().getDecorView();
 
         View background = new View(activity);
-        // Same attribute the DarkActionBar theme uses: colorPrimary in light, colorSurface in dark.
+        // The Material 3 top app bar is drawn in colorSurface.
         background.setBackgroundColor(MaterialColors.getColor(activity,
-                com.google.android.material.R.attr.colorPrimarySurface, 0));
+                com.google.android.material.R.attr.colorSurface, 0));
         decor.addView(background, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, Gravity.TOP));
 
@@ -47,8 +47,8 @@ public final class StatusBarBackground {
         });
         ViewCompat.requestApplyInsets(background);
 
-        // The bar behind the icons is dark in both themes, so keep the icons white.
+        // Dark icons on the light surface, light icons on the dark one.
         WindowCompat.getInsetsController(activity.getWindow(), decor)
-                .setAppearanceLightStatusBars(false);
+                .setAppearanceLightStatusBars(activity.getResources().getBoolean(R.bool.light_system_bars));
     }
 }

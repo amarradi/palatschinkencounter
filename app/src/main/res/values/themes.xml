@@ -1,72 +1,168 @@
 <resources>
 
-    <style name="Theme.Palatschinkencounter" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
-        <item name="android:fontFamily">@font/opensans_regular</item>
-        <item name="colorPrimary">@color/md_theme_light_primary</item>
-        <item name="colorOnPrimary">@color/md_theme_light_onPrimary</item>
-        <item name="colorSecondary">@color/md_theme_light_secondary</item>
-        <item name="colorOnSecondary">@color/md_theme_light_onSecondary</item>
-        <item name="colorError">@color/md_theme_light_error</item>
-        <item name="colorOnError">@color/md_theme_light_onError</item>
-        <item name="android:colorBackground">@color/md_theme_light_onSecondary</item>
-        <item name="colorOnBackground">@color/md_theme_light_onBackground</item>
-        <item name="colorSurface">@color/md_theme_light_surface</item>
-        <item name="colorOnSurface">@color/md_theme_light_onSurface</item>
-        <item name="preferenceTheme">@style/PreferenceThemeOverlay</item>
-    </style>
-    <style name="CustomCardview" parent="CardView">
-        <item name="cardBackgroundColor">@color/md_theme_light_onPrimary</item>
-    </style>
-    <style name="MyAlertDialogTheme" parent="Theme.MaterialComponents.Dialog.Alert">
-        <item name="android:fontFamily">@font/opensans_regular</item>
-        <item name="colorPrimary">@color/md_theme_dark_secondary</item>
-        <item name="colorOnPrimary">@color/md_theme_dark_onPrimary</item>
-        <item name="colorSecondary">@color/md_theme_dark_secondary</item>
-        <item name="colorOnSecondary">@color/md_theme_dark_onSecondary</item>
-        <item name="colorError">@color/md_theme_dark_error</item>
-        <item name="android:colorBackground">@color/md_theme_dark_background</item>
-        <item name="colorOnError">@color/md_theme_dark_onError</item>
+    <!-- Material 3 app theme. Light and dark come from the colors in values / values-night. -->
+    <style name="Theme.Palatschinkencounter" parent="Theme.Material3.DayNight">
+        <item name="colorPrimary">@color/m3_primary</item>
+        <item name="colorOnPrimary">@color/m3_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_on_primary_container</item>
+        <item name="colorPrimaryInverse">@color/m3_inverse_primary</item>
+        <item name="colorSecondary">@color/m3_secondary</item>
+        <item name="colorOnSecondary">@color/m3_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/m3_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_on_secondary_container</item>
+        <item name="colorTertiary">@color/m3_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_on_tertiary_container</item>
+        <item name="colorError">@color/m3_error</item>
+        <item name="colorOnError">@color/m3_on_error</item>
+        <item name="colorErrorContainer">@color/m3_error_container</item>
+        <item name="colorOnErrorContainer">@color/m3_on_error_container</item>
+        <item name="android:colorBackground">@color/m3_background</item>
+        <item name="colorOnBackground">@color/m3_on_background</item>
+        <item name="colorSurface">@color/m3_surface</item>
+        <item name="colorOnSurface">@color/m3_on_surface</item>
+        <item name="colorSurfaceVariant">@color/m3_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/m3_on_surface_variant</item>
+        <item name="colorOutline">@color/m3_outline</item>
+        <item name="colorOutlineVariant">@color/m3_outline_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_inverse_on_surface</item>
+        <item name="colorSurfaceDim">@color/m3_surface_dim</item>
+        <item name="colorSurfaceBright">@color/m3_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/m3_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/m3_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/m3_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/m3_surface_container_highest</item>
+        <!-- Preference category titles and other legacy widgets read the accent color. -->
+        <item name="colorAccent">@color/m3_primary</item>
 
-        <item name="colorOnBackground">@color/md_theme_dark_onBackground</item>
-        <item name="colorSurface">@color/md_theme_dark_surface</item>
-        <item name="colorOnSurface">@color/md_theme_dark_onSurface</item>
-        <item name="preferenceTheme">@style/PreferenceThemeOverlay</item>
+        <!-- Flat, surface-colored top app bar; the system bars blend into it. -->
+        <item name="actionBarStyle">@style/Widget.Palatschinkencounter.ActionBar</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:statusBarColor">@color/m3_surface</item>
+        <item name="android:navigationBarColor">@color/m3_surface</item>
+        <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/light_system_bars</item>
 
+        <!-- Icons in app bar, drawer and text fields. -->
+        <item name="colorControlNormal">@color/m3_on_surface_variant</item>
+
+        <!-- Typography: the Material 3 type scale, set in Open Sans. No theme-wide fontFamily:
+             it would override the font of every text appearance (e.g. bold labels). The
+             framework appearances below cover plain TextViews and lists. -->
+        <item name="android:textAppearance">@style/TextAppearance.Palatschinkencounter.BodyMedium</item>
+        <item name="android:textAppearanceSmall">@style/TextAppearance.Palatschinkencounter.BodySmall</item>
+        <item name="android:textAppearanceMedium">@style/TextAppearance.Palatschinkencounter.BodyLarge</item>
+        <item name="android:textAppearanceLarge">@style/TextAppearance.Palatschinkencounter.TitleLarge</item>
+        <item name="android:textAppearanceListItem">@style/TextAppearance.Palatschinkencounter.BodyLarge</item>
+        <item name="android:textAppearanceListItemSmall">@style/TextAppearance.Palatschinkencounter.BodyLarge</item>
+        <item name="android:textAppearanceListItemSecondary">@style/TextAppearance.Palatschinkencounter.BodyMedium</item>
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.Palatschinkencounter.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.Palatschinkencounter.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.Palatschinkencounter.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Palatschinkencounter.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Palatschinkencounter.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Palatschinkencounter.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Palatschinkencounter.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Palatschinkencounter.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.Palatschinkencounter.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Palatschinkencounter.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Palatschinkencounter.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.Palatschinkencounter.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Palatschinkencounter.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Palatschinkencounter.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.Palatschinkencounter.LabelSmall</item>
     </style>
-    <style name="ToolBarStyle" parent="Theme.MaterialComponents">
-        <item name="android:textColorPrimary">@android:color/white</item>
-        <item name="android:textColorSecondary">@android:color/white</item>
-        <item name="actionMenuTextColor">@android:color/white</item>
+
+    <!-- Toolbar of the secondary screens: back arrow on the left. -->
+    <style name="Widget.Palatschinkencounter.PageToolbar" parent="Widget.Material3.Toolbar.Surface">
+        <item name="navigationIcon">?attr/homeAsUpIndicator</item>
+        <item name="navigationContentDescription">@string/navigate_up</item>
     </style>
-    <style name="AppTheme.Base" parent="Theme.AppCompat.Light.DarkActionBar">
+
+    <!-- Screens that bring their own MaterialToolbar (main screen with the drawer, and the
+         secondary screens). -->
+    <style name="Theme.Palatschinkencounter.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <!-- Type scale in Open Sans. Regular for display, headline, title large and body;
+         bold for the medium-weight roles (titles medium/small and labels). -->
+    <style name="TextAppearance.Palatschinkencounter.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+        <item name="android:fontFamily">@font/opensans_regular</item>
+        <item name="fontFamily">@font/opensans_regular</item>
+    </style>
+    <style name="TextAppearance.Palatschinkencounter.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+        <item name="android:fontFamily">@font/opensans_regular</item>
+        <item name="fontFamily">@font/opensans_regular</item>
+    </style>
+    <style name="TextAppearance.Palatschinkencounter.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:fontFamily">@font/opensans_regular</item>
+        <item name="fontFamily">@font/opensans_regular</item>
+    </style>
+    <style name="TextAppearance.Palatschinkencounter.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:fontFamily">@font/opensans_regular</item>
+        <item name="fontFamily">@font/opensans_regular</item>
+    </style>
+    <style name="TextAppearance.Palatschinkencounter.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">@font/opensans_regular</item>
+        <item name="fontFamily">@font/opensans_regular</item>
+    </style>
+    <style name="TextAppearance.Palatschinkencounter.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">@font/opensans_regular</item>
+        <item name="fontFamily">@font/opensans_regular</item>
+    </style>
+    <style name="TextAppearance.Palatschinkencounter.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/opensans_regular</item>
+        <item name="fontFamily">@font/opensans_regular</item>
+    </style>
+    <style name="TextAppearance.Palatschinkencounter.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
         <item name="android:fontFamily">@font/opensans_bold</item>
-        <item name="android:colorBackground">@color/md_theme_light_onSecondary</item>
-        <item name="android:textColor">@color/md_theme_light_onPrimary</item>
-        <item name="android:buttonStyle">@style/ButtonColor</item>
-        <item name="colorButtonNormal">@color/md_theme_dark_primaryContainer</item>
+        <item name="fontFamily">@font/opensans_bold</item>
     </style>
-
-
-    <style name="ButtonColor" parent="@android:style/Widget.Button">
+    <style name="TextAppearance.Palatschinkencounter.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
         <item name="android:fontFamily">@font/opensans_bold</item>
-        <item name="android:textColor">@color/md_theme_light_onPrimary</item>
-        <item name="backgroundColor">@color/md_theme_light_primary</item>
+        <item name="fontFamily">@font/opensans_bold</item>
+    </style>
+    <style name="TextAppearance.Palatschinkencounter.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">@font/opensans_regular</item>
+        <item name="fontFamily">@font/opensans_regular</item>
+    </style>
+    <style name="TextAppearance.Palatschinkencounter.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/opensans_regular</item>
+        <item name="fontFamily">@font/opensans_regular</item>
+    </style>
+    <style name="TextAppearance.Palatschinkencounter.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">@font/opensans_regular</item>
+        <item name="fontFamily">@font/opensans_regular</item>
+    </style>
+    <style name="TextAppearance.Palatschinkencounter.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">@font/opensans_bold</item>
+        <item name="fontFamily">@font/opensans_bold</item>
+    </style>
+    <style name="TextAppearance.Palatschinkencounter.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">@font/opensans_bold</item>
+        <item name="fontFamily">@font/opensans_bold</item>
+    </style>
+    <style name="TextAppearance.Palatschinkencounter.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/opensans_bold</item>
+        <item name="fontFamily">@font/opensans_bold</item>
     </style>
 
-    <style name="TextAppearance.AppCompat.Medium" parent="TextAppearance.AppCompat">
-        <item name="android:fontFamily">@font/opensans_regular</item>
-        <item name="android:textSize">64sp</item>
-        <item name="android:textColor">@color/md_theme_light_outline</item>
+    <!-- The big pancake count on the home screen. -->
+    <style name="TextAppearance.Palatschinkencounter.Counter" parent="TextAppearance.Palatschinkencounter.DisplayLarge">
+        <item name="android:textSize">96sp</item>
+        <item name="android:lineHeight">104sp</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:fontFeatureSettings">tnum</item>
     </style>
-    <style name="ModeToggleButton" parent="Widget.MaterialComponents.Button.OutlinedButton">
-        <item name="backgroundTint">@color/mode_toggle_bg</item>
-        <item name="android:textColor">@color/mode_toggle_text</item>
-        <item name="strokeColor">@color/countdown_outline</item>
-        <item name="rippleColor">@color/countdown_outline</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:letterSpacing">0.02</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
-        <item name="android:minHeight">44dp</item>
+
+    <style name="Widget.Palatschinkencounter.ActionBar" parent="Widget.Material3.ActionBar.Solid">
+        <item name="background">?attr/colorSurface</item>
+        <item name="elevation">0dp</item>
     </style>
 </resources>

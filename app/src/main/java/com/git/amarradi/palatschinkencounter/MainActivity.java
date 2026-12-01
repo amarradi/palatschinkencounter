@@ -3,43 +3,44 @@ package com.git.amarradi.palatschinkencounter;
 
 import static android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
 import static java.lang.String.format;
-import static java.util.Objects.requireNonNull;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.core.splashscreen.SplashScreen;
+import androidx.core.view.GravityCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
-import androidx.preference.PreferenceManager;
 
-import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.navigation.NavigationView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -47,11 +48,11 @@ import java.io.File;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.text.SimpleDateFormat;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.Locale;
-import java.util.Objects;
 
-public class MainActivity extends AppCompatActivity implements SharedPreferences.OnSharedPreferenceChangeListener, WipeDataDialog.WipeDialogListener {
+public class MainActivity extends AppCompatActivity implements WipeDataDialog.WipeDialogListener {
 
     public static final String SHARED_PREFS = "sharedPrefs";
     public static final String COUNTER = "text";
@@ -72,25 +73,24 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
     private int counter = 0;
     private TextView textView;
     private TextView tvSaveDate;
+    private DrawerLayout drawerLayout;
+    private ActionBarDrawerToggle drawerToggle;
     private String saveDate;
 
 
     @SuppressLint("DefaultLocale")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        setTheme(R.style.Theme_Palatschinkencounter);
-        // Handle the splash screen transition.
+        // Handle the splash screen transition. It applies its post-splash theme, so the
+        // main screen's own theme (toolbar instead of action bar) is set afterwards.
         SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
-
-        requireNonNull(getSupportActionBar()).setDisplayShowHomeEnabled(true);
-        Objects.requireNonNull(getSupportActionBar()).setLogo(R.mipmap.logo_psc_round);
-        getSupportActionBar().setDisplayUseLogoEnabled(false);
-        Typeface typeface = getResources().getFont(R.font.opensans_regular);
+        setTheme(R.style.Theme_Palatschinkencounter_NoActionBar);
 
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        setSupportActionBar(findViewById(R.id.toolbar));
+        setTitle(R.string.app_name);
         StatusBarBackground.apply(this);
-        SystemBarInsets.apply(this);
         setRequestedOrientation(SCREEN_ORIENTATION_UNSPECIFIED);
         floatingActionButton = findViewById(R.id.floatingActionButton);
 
@@ -101,14 +101,13 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
 
         ImageButton counterTextButton = findViewById(R.id.counter_text_button);
         coordinatorLayout = findViewById(R.id.coordinatorLayout);
+        // DrawerLayout ignores its own padding, so the content below it keeps clear of the
+        // status and navigation bars; the drawer handles its insets itself.
+        SystemBarInsets.apply(coordinatorLayout);
 
         textView = findViewById(R.id.tv_counterstate);
-        TextView textView_start = findViewById(R.id.tv_startpage);
-        textView.setTypeface(typeface);
-        textView_start.setTypeface(typeface);
         
         tvSaveDate = findViewById(R.id.tv_saveDate);
-        setupSharedPreferences();
 
         textView.setOnLongClickListener(v -> {
             deleteDialog();
@@ -131,7 +130,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
         });
         load_data();
         updateViews();
-        setupModeToggle();
+        setupNavigation();
         if (savedInstanceState == null) {
             askForNotifications();
         }
@@ -150,26 +149,103 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
         }
     }
 
-    /** Switch between counting pancakes and the date countdowns; the choice is remembered. */
-    private void setupModeToggle() {
+    /**
+     * The navigation drawer switches between counting pancakes and the date countdowns;
+     * the choice is remembered.
+     */
+    private void setupNavigation() {
+        drawerLayout = findViewById(R.id.drawer_layout);
+        NavigationView navigationView = findViewById(R.id.nav_view);
+        drawerToggle = new ActionBarDrawerToggle(this, drawerLayout,
+                findViewById(R.id.toolbar), R.string.drawer_open, R.string.drawer_close);
+        drawerLayout.addDrawerListener(drawerToggle);
+        drawerToggle.syncState();
+
+        // Back closes an open drawer before it leaves the app.
+        OnBackPressedCallback closeDrawer = new OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                drawerLayout.closeDrawer(GravityCompat.START);
+            }
+        };
+        getOnBackPressedDispatcher().addCallback(this, closeDrawer);
+        drawerLayout.addDrawerListener(new DrawerLayout.SimpleDrawerListener() {
+            @Override
+            public void onDrawerOpened(@NonNull View drawerView) {
+                closeDrawer.setEnabled(true);
+            }
+
+            @Override
+            public void onDrawerClosed(@NonNull View drawerView) {
+                closeDrawer.setEnabled(false);
+            }
+        });
+
         SharedPreferences sharedPreferences = getSharedPreferences(SHARED_PREFS, MODE_PRIVATE);
         if (getIntent().getBooleanExtra(EXTRA_SHOW_COUNTDOWNS, false)) {
             sharedPreferences.edit().putString(MAIN_MODE, MODE_COUNTDOWN).apply();
         }
         boolean countdown = MODE_COUNTDOWN.equals(sharedPreferences.getString(MAIN_MODE, MODE_PANCAKES));
-        MaterialButtonToggleGroup toggle = findViewById(R.id.mode_toggle);
-        toggle.check(countdown ? R.id.mode_countdown : R.id.mode_pancakes);
+        navigationView.setCheckedItem(countdown ? R.id.nav_countdowns : R.id.nav_pancakes);
         showMode(countdown);
-        toggle.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (!isChecked) {
-                return;
+        TextView version = navigationView.getHeaderView(0).findViewById(R.id.nav_header_version);
+        version.setText(getString(R.string.nav_version, BuildConfig.VERSION_NAME));
+
+        navigationView.setNavigationItemSelectedListener(item -> {
+            int id = item.getItemId();
+            boolean isMode = id == R.id.nav_pancakes || id == R.id.nav_countdowns;
+            if (isMode) {
+                boolean showCountdown = id == R.id.nav_countdowns;
+                sharedPreferences.edit()
+                        .putString(MAIN_MODE, showCountdown ? MODE_COUNTDOWN : MODE_PANCAKES)
+                        .apply();
+                navigationView.setCheckedItem(item);
+                showMode(showCountdown);
+            } else if (id == R.id.nav_theme) {
+                showThemeDialog();
+            } else if (id == R.id.nav_recipe) {
+                startActivity(new Intent(this, RecipeActivity.class));
+            } else if (id == R.id.nav_feedback) {
+                sendFeedback();
+            } else if (id == R.id.nav_about) {
+                startActivity(new Intent(this, AboutActivity.class));
+            } else if (id == R.id.nav_changelog) {
+                startActivity(new Intent(this, ChangelogActivity.class));
             }
-            boolean showCountdown = checkedId == R.id.mode_countdown;
-            sharedPreferences.edit()
-                    .putString(MAIN_MODE, showCountdown ? MODE_COUNTDOWN : MODE_PANCAKES)
-                    .apply();
-            showMode(showCountdown);
+            drawerLayout.closeDrawer(GravityCompat.START);
+            // Only the two modes stay highlighted; the other entries are actions.
+            return isMode;
         });
+    }
+
+    /** Light, dark or follow the system; applied immediately and remembered. */
+    private void showThemeDialog() {
+        String[] values = {
+                getString(R.string.system_preference_option_value),
+                getString(R.string.lightmode_preference_option_value),
+                getString(R.string.darkmode_preference_option_value)};
+        String current = getSharedPreferences(SHARED_PREFS, MODE_PRIVATE)
+                .getString(DESIGN_MODE, values[0]);
+        int checked = Math.max(0, Arrays.asList(values).indexOf(current));
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.theme_preference)
+                .setSingleChoiceItems(R.array.design_mode_preference_key, checked, (dialog, which) -> {
+                    dialog.dismiss();
+                    changeTheme(values[which]);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void sendFeedback() {
+        Intent intent = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"));
+        intent.putExtra(Intent.EXTRA_EMAIL, new String[]{"info@palatschinkencounter.de"});
+        intent.putExtra(Intent.EXTRA_SUBJECT, "Feedback");
+        try {
+            startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            Snackbar.make(coordinatorLayout, R.string.no_mail_app, Snackbar.LENGTH_LONG).show();
+        }
     }
 
     private void showMode(boolean countdown) {
@@ -196,25 +272,6 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
         SimpleDateFormat simpleDateFormat;
         simpleDateFormat = new SimpleDateFormat("dd.MM.yyyy", Locale.GERMAN);
         return simpleDateFormat.format(new Date());
-    }
-
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        MenuInflater inflater = getMenuInflater();
-        inflater.inflate(R.menu.menu, menu);
-        return true;
-    }
-
-    @SuppressLint("NonConstantResourceId")
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-
-        if (item.getItemId() == R.id.item_setting) {
-            Intent intentSetting = new Intent(this, SettingActivity.class);
-            startActivity(intentSetting);
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
     }
 
     @SuppressLint({"StringFormatMatches", "ResourceType"})
@@ -267,22 +324,6 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
         background.draw(canvas);
         view.draw(canvas);
         return bitmap;
-    }
-
-    private void setupSharedPreferences() {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
-        sharedPreferences.registerOnSharedPreferenceChangeListener(this);
-    }
-
-    @Override
-    public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-        if (key.equals("theme")) {
-            loadThemeFromPreference(sharedPreferences);
-        }
-    }
-
-    private void loadThemeFromPreference(SharedPreferences sharedPreferences) {
-        changeTheme(sharedPreferences.getString(getString(R.string.theme_key), getString(R.string.system_preference_option_value)));
     }
 
     private void changeTheme(String theme_value) {

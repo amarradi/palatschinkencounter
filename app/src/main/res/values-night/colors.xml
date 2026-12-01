@@ -1,5 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Material 3 color scheme (dark). -->
+    <color name="m3_primary">#F9BD49</color>
+    <color name="m3_on_primary">#422C00</color>
+    <color name="m3_primary_container">#5F4100</color>
+    <color name="m3_on_primary_container">#FFDEA5</color>
+    <color name="m3_inverse_primary">#7D5700</color>
+    <color name="m3_secondary">#F2BF48</color>
+    <color name="m3_on_secondary">#402D00</color>
+    <color name="m3_secondary_container">#5C4300</color>
+    <color name="m3_on_secondary_container">#FFDF99</color>
+    <color name="m3_tertiary">#F7BD49</color>
+    <color name="m3_on_tertiary">#422D00</color>
+    <color name="m3_tertiary_container">#5E4100</color>
+    <color name="m3_on_tertiary_container">#FFDEA2</color>
+    <color name="m3_error">#FFB4A9</color>
+    <color name="m3_on_error">#680003</color>
+    <color name="m3_error_container">#930006</color>
+    <color name="m3_on_error_container">#FFDAD4</color>
+    <color name="m3_background">#17130C</color>
+    <color name="m3_on_background">#EAE1D8</color>
+    <color name="m3_surface">#17130C</color>
+    <color name="m3_on_surface">#EAE1D8</color>
+    <color name="m3_surface_variant">#4E4639</color>
+    <color name="m3_on_surface_variant">#D2C5B4</color>
+    <color name="m3_outline">#9A8F80</color>
+    <color name="m3_outline_variant">#4E4639</color>
+    <color name="m3_inverse_surface">#EAE1D8</color>
+    <color name="m3_inverse_on_surface">#34302A</color>
+    <color name="m3_surface_dim">#17130C</color>
+    <color name="m3_surface_bright">#3C3933</color>
+    <color name="m3_surface_container_lowest">#120D04</color>
+    <color name="m3_surface_container_low">#1E1B16</color>
+    <color name="m3_surface_container">#221F1A</color>
+    <color name="m3_surface_container_high">#2D2924</color>
+    <color name="m3_surface_container_highest">#38342F</color>
+
     <!-- Lighter countdown colors, so they stand out on the dark surface. -->
     <color name="countdown_red">#EF9A9A</color>
     <color name="countdown_orange">#FFB74D</color>

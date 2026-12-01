@@ -7,12 +7,6 @@
         <item>@string/darkmode_preference_key</item>
 
     </array>
-    <array name="design_mode_preference_value">
-        <item>@string/system_preference</item>
-        <item>@string/lightmode_preference</item>
-        <item>@string/darkmode_preference</item>
-
-    </array>
     <!-- Ingredients -->
 
     <integer-array name="Ingredients">

@@ -44,11 +44,6 @@
             android:parentActivityName=".MainActivity"
             android:roundIcon="@drawable/logo_psc_512_transparent"/>
         <activity
-            android:name=".SettingActivity"
-            android:label="@string/settings"
-            android:parentActivityName=".MainActivity"
-            android:roundIcon="@drawable/logo_psc_512_transparent" />
-        <activity
             android:name=".AboutActivity"
             android:label="@string/about"
             android:parentActivityName=".MainActivity"

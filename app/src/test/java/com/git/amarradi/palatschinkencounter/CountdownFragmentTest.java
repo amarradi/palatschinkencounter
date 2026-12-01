@@ -16,13 +16,17 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.view.GravityCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.git.amarradi.palatschinkencounter.models.CountdownModel;
+import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.navigation.NavigationView;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -31,8 +35,10 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowDialog;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -207,7 +213,18 @@ public class CountdownFragmentTest {
                 assertEquals(LocalDateTime.of(2027, 7, 1, 9, 15), store.load().get(0).getTarget());
                 assertEquals(1, store.load().size());
 
+                // Delete asks first: cancelling keeps the countdown.
                 fragment(a).showEditor(store.load().get(0)).getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+                shadowOf(getMainLooper()).idle();
+                AlertDialog confirm = (AlertDialog) ShadowDialog.getLatestDialog();
+                assertTrue(confirm.isShowing());
+                confirm.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+                shadowOf(getMainLooper()).idle();
+                assertEquals("Cancel keeps it", 1, store.load().size());
+
+                fragment(a).showEditor(store.load().get(0)).getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+                shadowOf(getMainLooper()).idle();
+                ((AlertDialog) ShadowDialog.getLatestDialog()).getButton(AlertDialog.BUTTON_POSITIVE).performClick();
                 shadowOf(getMainLooper()).idle();
                 assertTrue(store.load().isEmpty());
                 assertEquals(View.VISIBLE, a.findViewById(R.id.countdown_empty).getVisibility());
@@ -305,15 +322,19 @@ public class CountdownFragmentTest {
     }
 
     @Test
-    public void modeToggle_switchesAndIsRemembered() {
+    public void navigationDrawer_switchesAndIsRemembered() {
         context.getSharedPreferences(MainActivity.SHARED_PREFS, MODE_PRIVATE).edit()
                 .putString(MainActivity.MAIN_MODE, MainActivity.MODE_PANCAKES).commit();
         try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
             s.onActivity(a -> {
                 assertEquals(View.VISIBLE, a.findViewById(R.id.pancake_view).getVisibility());
                 assertNull("Countdowns are created only when needed", fragment(a));
+                assertEquals(a.getString(R.string.app_name), toolbarTitle(a));
+                assertEquals(R.id.nav_pancakes, navigation(a).getCheckedItem().getItemId());
 
-                a.findViewById(R.id.mode_countdown).performClick();
+                select(a, R.id.nav_countdowns);
+                assertEquals("The toolbar keeps the app name", a.getString(R.string.app_name), toolbarTitle(a));
+                assertEquals(R.id.nav_countdowns, navigation(a).getCheckedItem().getItemId());
                 assertEquals(View.GONE, a.findViewById(R.id.pancake_view).getVisibility());
                 assertEquals(View.GONE, a.findViewById(R.id.floatingActionButton).getVisibility());
                 assertNotNull(fragment(a));
@@ -323,8 +344,9 @@ public class CountdownFragmentTest {
             s.onActivity(a -> {
                 assertEquals("Mode survives a restart", View.GONE, a.findViewById(R.id.pancake_view).getVisibility());
                 assertFalse(fragment(a).isHidden());
+                assertEquals(R.id.nav_countdowns, navigation(a).getCheckedItem().getItemId());
 
-                a.findViewById(R.id.mode_pancakes).performClick();
+                select(a, R.id.nav_pancakes);
                 assertEquals(View.VISIBLE, a.findViewById(R.id.pancake_view).getVisibility());
                 assertEquals(View.VISIBLE, a.findViewById(R.id.floatingActionButton).getVisibility());
                 assertTrue(fragment(a).isHidden());
@@ -332,5 +354,21 @@ public class CountdownFragmentTest {
         }
         assertEquals(MainActivity.MODE_PANCAKES, context.getSharedPreferences(MainActivity.SHARED_PREFS, MODE_PRIVATE)
                 .getString(MainActivity.MAIN_MODE, null));
+    }
+
+    private static String toolbarTitle(MainActivity a) {
+        return String.valueOf(((MaterialToolbar) a.findViewById(R.id.toolbar)).getTitle());
+    }
+
+    private static NavigationView navigation(MainActivity a) {
+        return a.findViewById(R.id.nav_view);
+    }
+
+    /** Picks an entry in the navigation drawer, like a tap on it. */
+    private static void select(MainActivity a, int itemId) {
+        DrawerLayout drawer = a.findViewById(R.id.drawer_layout);
+        drawer.openDrawer(GravityCompat.START, false);
+        navigation(a).getMenu().performIdentifierAction(itemId, 0);
+        shadowOf(getMainLooper()).idleFor(Duration.ofSeconds(1)); // let the close animation finish
     }
 }

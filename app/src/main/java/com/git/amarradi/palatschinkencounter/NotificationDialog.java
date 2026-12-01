@@ -7,19 +7,20 @@ import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatDialogFragment;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class NotificationDialog extends AppCompatDialogFragment {
     private NotificationDialogListener listener;
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity(), R.style.MyAlertDialogTheme);
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireActivity());
         builder.setTitle(getResources().getString(R.string.notification))
                 .setIcon(R.drawable.outline_info_24)
                 .setMessage(getResources().getString(R.string.portionstoosmall))
-                .setNeutralButton(getResources().getString(R.string.OK),
+                .setPositiveButton(getResources().getString(R.string.OK),
                         new DialogInterface.OnClickListener() {
                             @Override
                             public void onClick(DialogInterface dialog, int which) {

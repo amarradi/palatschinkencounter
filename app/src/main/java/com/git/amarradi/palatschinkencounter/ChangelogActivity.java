@@ -3,11 +3,7 @@ package com.git.amarradi.palatschinkencounter;
 import static android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
 
 import android.annotation.SuppressLint;
-import android.content.Intent;
 import android.os.Bundle;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -29,9 +25,10 @@ public class ChangelogActivity extends AppCompatActivity {
     @SuppressLint("MissingInflatedId")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        setTheme(R.style.Theme_Palatschinkencounter);
+        setTheme(R.style.Theme_Palatschinkencounter_NoActionBar);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_changelog);
+        PageToolbar.setUp(this);
         StatusBarBackground.apply(this);
         SystemBarInsets.apply(this);
         setRequestedOrientation(SCREEN_ORIENTATION_UNSPECIFIED);
@@ -47,23 +44,6 @@ public class ChangelogActivity extends AppCompatActivity {
         }
         readChangelog();
 
-    }
-
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        MenuInflater inflater = getMenuInflater();
-        inflater.inflate(R.menu.menu_setting, menu);
-        return true;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.item_setting) {
-            Intent intentSetting = new Intent(this, SettingActivity.class);
-            startActivity(intentSetting);
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
     }
 
     private void readChangelog() {
