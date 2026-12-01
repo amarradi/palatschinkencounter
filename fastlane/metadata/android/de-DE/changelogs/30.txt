@@ -1,0 +1,4 @@
+* Das Rezept heißt jetzt „Familienrezept“
+* Mehrzahl stimmt: „3 Portionen“, „3 Prisen Salz“
+* Stückzahl in der Zubereitung wächst mit den Portionen
+* Uhrzeit beim Bearbeiten ohne Sekunden, z. B. „19:00“

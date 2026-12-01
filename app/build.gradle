@@ -8,8 +8,8 @@ android {
         applicationId = "com.git.amarradi.palatschinkencounter"
         minSdk = 28
         targetSdk = 36
-        versionCode = 29
-        versionName = "2.2"
+        versionCode = 30
+        versionName = "2.2.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -26,6 +26,11 @@ android {
     namespace = 'com.git.amarradi.palatschinkencounter'
     buildFeatures {
         buildConfig = true
+    }
+    // No dependency metadata block in the APK, which only Google can read (F-Droid asks for this).
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
     testOptions {
         unitTests {

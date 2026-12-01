@@ -1,0 +1,5 @@
+* The recipe is now called "Family recipe"
+* Correct plurals: "3 portions", "3 pinches of salt"
+* The number of pancakes in the preparation scales with the portions
+* "grams" instead of "Gramm" in the recipe
+* Time without seconds when editing a countdown, e.g. "19:00"

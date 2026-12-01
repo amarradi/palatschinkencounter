@@ -1,3 +1,11 @@
+## [2.2.1] - 2026-12-01
+
+* Das Rezept heißt jetzt „Familienrezept“
+* Mit mehr Portionen stimmt jetzt auch der Text: „3 Portionen“, „3 Prisen Salz“
+* Die Zahl der Palatschinken in der Zubereitung wächst mit den Portionen mit (5–6 pro Portion)
+* Beim Bearbeiten eines Countdowns steht die Uhrzeit ohne Sekunden da, z. B. „19:00“
+* Im englischen Rezept steht „grams“ statt „Gramm“
+
 ## [2.2] - 2026-12-01
 
 * Neu: Countdowns lassen sich einklappen – dann zeigen sie kompakt den Titel mit Zieldatum und darunter die verbleibende Zeit, z. B. „1 Jahr 17 Tage 08:05:03“
