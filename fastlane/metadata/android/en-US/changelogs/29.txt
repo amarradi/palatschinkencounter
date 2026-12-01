@@ -2,5 +2,6 @@
 * New countdown design with clock tiles and a check mark at the target
 * Units that are zero are left out
 * Navigation and settings in a side menu
-* Clearer changelog
+* Info button explains the countdowns
+* Clearer changelog and about page
 * Side menu no longer cut off on Android 15+

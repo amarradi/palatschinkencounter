@@ -2,5 +2,6 @@
 * Neues Design der Countdowns mit Uhr-Kacheln und Häkchen am Ziel
 * Einheiten mit 0 werden weggelassen
 * Navigation und Einstellungen im Seitenmenü
-* Übersichtlicherer Changelog
+* Info-Knopf erklärt die Countdowns
+* Übersichtlicherer Changelog und „Über die App“
 * Seitenmenü unter Android 15+ nicht mehr abgeschnitten

@@ -34,7 +34,7 @@ public class ChangelogActivityTest {
                 assertEquals(View.VISIBLE, latest.findViewById(R.id.release_latest).getVisibility());
                 assertEquals("01.12.2026", ((TextView) latest.findViewById(R.id.release_date)).getText().toString());
                 ViewGroup entries = latest.findViewById(R.id.release_entries);
-                assertEquals(7, entries.getChildCount());
+                assertEquals(9, entries.getChildCount());
                 assertEquals("The older releases follow", 2, releases.getChildCount());
                 assertEquals(View.GONE, releases.getChildAt(1).findViewById(R.id.release_latest).getVisibility());
                 String first = ((TextView) entries.getChildAt(0).findViewById(R.id.entry_text)).getText().toString();
