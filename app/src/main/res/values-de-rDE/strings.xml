@@ -163,6 +163,8 @@
     <string name="countdown_time_invalid">Unbekannte Uhrzeit, z. B. 8:30</string>
     <string name="countdown_until">noch bis %1$s</string>
     <string name="countdown_since">seit %1$s</string>
+    <string name="countdown_share">Teilen</string>
+    <string name="countdown_share_text">„%1$s“ %2$s</string>
     <string name="countdown_collapse">Einklappen</string>
     <string name="countdown_expand">Ausklappen</string>
     <string name="countdown_empty_title">Noch keine Countdowns</string>

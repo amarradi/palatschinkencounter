@@ -181,6 +181,8 @@
     <string name="countdown_time_invalid">Unknown time, e.g. 8:30</string>
     <string name="countdown_until">until %1$s</string>
     <string name="countdown_since">since %1$s</string>
+    <string name="countdown_share">Share</string>
+    <string name="countdown_share_text">“%1$s” %2$s</string>
     <string name="countdown_collapse">Collapse</string>
     <string name="countdown_expand">Expand</string>
     <string name="countdown_empty_title">No countdowns yet</string>

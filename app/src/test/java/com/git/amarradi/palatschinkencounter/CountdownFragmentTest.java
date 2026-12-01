@@ -10,6 +10,9 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.content.Context;
+import android.net.Uri;
+import android.graphics.Bitmap;
+import android.content.Intent;
 import android.view.View;
 import android.widget.CheckBox;
 import android.widget.ImageView;
@@ -24,6 +27,7 @@ import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
+import com.git.amarradi.palatschinkencounter.adapter.RecyclerViewCountdownAdapter;
 import com.git.amarradi.palatschinkencounter.models.CountdownModel;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.navigation.NavigationView;
@@ -38,6 +42,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowDialog;
 
+import java.io.File;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -66,6 +71,7 @@ public class CountdownFragmentTest {
     @After
     public void tearDown() {
         CountdownFragment.clock = Clock.systemDefaultZone();
+        CountdownFragment.shareExecutor = java.util.concurrent.Executors.newSingleThreadExecutor();
     }
 
     private static String unit(View card, int unitId, int textId) {
@@ -169,6 +175,47 @@ public class CountdownFragmentTest {
 
     private static String compact(View card) {
         return ((TextView) card.findViewById(R.id.countdown_subtitle)).getText().toString();
+    }
+
+    @Test
+    public void shareButton_sharesAPictureOfTheCountdown() {
+        CountdownFragment.shareExecutor = Runnable::run;
+        store.save(new CountdownModel(1, "Urlaub", LocalDateTime.of(2027, 7, 14, 12, 0)));
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                firstCard(a).findViewById(R.id.countdown_share).performClick();
+                shadowOf(getMainLooper()).idle();
+
+                Intent chooser = shadowOf(a).getNextStartedActivity();
+                assertEquals(Intent.ACTION_CHOOSER, chooser.getAction());
+                Intent send = chooser.getParcelableExtra(Intent.EXTRA_INTENT);
+                assertEquals(Intent.ACTION_SEND, send.getAction());
+                assertEquals("image/png", send.getType());
+                assertEquals(a.getString(R.string.countdown_share_text, "Urlaub",
+                                a.getString(R.string.countdown_until, "14.07.2027, 12:00")),
+                        send.getStringExtra(Intent.EXTRA_TEXT));
+                Uri picture = send.getParcelableExtra(Intent.EXTRA_STREAM);
+                assertEquals("content", picture.getScheme());
+                assertTrue((send.getFlags() & Intent.FLAG_GRANT_READ_URI_PERMISSION) != 0);
+                File file = new File(a.getCacheDir(), CountdownFragment.SHARE_FILE);
+                assertTrue(file.length() > 0);
+            });
+        }
+    }
+
+    @Test
+    public void shareImage_hidesTheButtons_andKeepsTheCollapsedLook() {
+        CountdownModel item = new CountdownModel(1, "Urlaub", LocalDateTime.of(2027, 7, 14, 12, 0));
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                Bitmap expanded = RecyclerViewCountdownAdapter.renderShareImage(a, item,
+                        CountdownFragment.now(), false, 800);
+                Bitmap collapsed = RecyclerViewCountdownAdapter.renderShareImage(a, item,
+                        CountdownFragment.now(), true, 800);
+                assertEquals(800, expanded.getWidth());
+                assertTrue("Collapsed is two lines, so much lower", collapsed.getHeight() < expanded.getHeight() / 2);
+            });
+        }
     }
 
     @Test

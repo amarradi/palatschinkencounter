@@ -1,16 +1,20 @@
 package com.git.amarradi.palatschinkencounter;
 
 import android.Manifest;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,6 +27,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 import androidx.core.graphics.ColorUtils;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -41,6 +46,10 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.google.android.material.timepicker.MaterialTimePicker;
 import com.google.android.material.timepicker.TimeFormat;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -49,6 +58,8 @@ import java.time.LocalTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 /**
  * List of titled countdowns (e.g. "Retirement – 01.01.2050") that count live, second by second.
@@ -60,6 +71,15 @@ public class CountdownFragment extends Fragment {
 
     @VisibleForTesting
     static Clock clock = Clock.systemDefaultZone();
+
+    /** Writes the picture to share; tests replace it to run right away. */
+    @VisibleForTesting
+    static Executor shareExecutor = Executors.newSingleThreadExecutor();
+
+    /** The picture to share, in the cache directory that the FileProvider serves. */
+    static final String SHARE_FILE = "countdown.png";
+    /** Width of the shared picture; wide enough for the card to look as in the list. */
+    private static final int SHARE_WIDTH_DP = 400;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable ticker = new Runnable() {
@@ -99,7 +119,8 @@ public class CountdownFragment extends Fragment {
         notificationHint = view.findViewById(R.id.notification_hint);
         view.findViewById(R.id.notification_allow).setOnClickListener(v -> allowNotifications());
         RecyclerView list = view.findViewById(R.id.rv_countdowns);
-        adapter = new RecyclerViewCountdownAdapter(CountdownFragment::now, this::showEditor, store::setCollapsed);
+        adapter = new RecyclerViewCountdownAdapter(CountdownFragment::now, this::showEditor, this::share,
+                store::setCollapsed);
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
         list.setAdapter(adapter);
         // Live updates use payloads; no change animation, so the numbers don't flicker.
@@ -286,6 +307,44 @@ public class CountdownFragment extends Fragment {
     private void openNotificationSettings() {
         startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                 .putExtra(Settings.EXTRA_APP_PACKAGE, requireContext().getPackageName()));
+    }
+
+    /**
+     * Shares a picture of the countdown as it looks in the list right now, with a short text
+     * ("„Urlaub" noch bis 14.07.2027"). The picture is written in the background.
+     */
+    @VisibleForTesting
+    void share(CountdownModel countdown) {
+        Context context = requireContext();
+        LocalDateTime now = now();
+        Bitmap picture = RecyclerViewCountdownAdapter.renderShareImage(context, countdown, now,
+                adapter.isCollapsed(countdown.getId()), dp(SHARE_WIDTH_DP));
+        boolean past = DateDiff.between(now, countdown.getTarget()).past;
+        String text = getString(R.string.countdown_share_text, countdown.getTitle(),
+                getString(past ? R.string.countdown_since : R.string.countdown_until,
+                        RecyclerViewCountdownAdapter.formatTarget(countdown)));
+        File file = new File(context.getCacheDir(), SHARE_FILE);
+        Handler main = new Handler(Looper.getMainLooper());
+        shareExecutor.execute(() -> {
+            try (OutputStream out = new FileOutputStream(file)) {
+                picture.compress(Bitmap.CompressFormat.PNG, 100, out);
+            } catch (IOException e) {
+                Log.e("CountdownFragment", "Could not write the picture to share", e);
+                return;
+            }
+            main.post(() -> {
+                if (!isAdded()) {
+                    return;
+                }
+                Uri uri = FileProvider.getUriForFile(context, context.getPackageName(), file);
+                Intent send = new Intent(Intent.ACTION_SEND)
+                        .setType("image/png")
+                        .putExtra(Intent.EXTRA_STREAM, uri)
+                        .putExtra(Intent.EXTRA_TEXT, text)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(Intent.createChooser(send, getString(R.string.share_with)));
+            });
+        });
     }
 
     /** Asks before deleting; the countdown is only removed after the user confirms. */

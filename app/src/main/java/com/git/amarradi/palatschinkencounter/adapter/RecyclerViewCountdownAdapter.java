@@ -3,14 +3,24 @@ package com.git.amarradi.palatschinkencounter.adapter;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.ColorFilter;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
+import android.graphics.RectF;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.PluralsRes;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
@@ -49,17 +59,21 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
     private final List<CountdownModel> items = new ArrayList<>();
     private final Supplier<LocalDateTime> now;
     private final Consumer<CountdownModel> onClick;
+    private final Consumer<CountdownModel> onShare;
     private final BiConsumer<Long, Boolean> onCollapsedChanged;
     private final Set<Long> collapsed = new HashSet<>();
 
     /**
+     * @param onShare            called with the countdown whose share button was tapped
      * @param onCollapsedChanged told the id and the new state when a card is collapsed or expanded,
      *                           so it can be remembered
      */
     public RecyclerViewCountdownAdapter(Supplier<LocalDateTime> now, Consumer<CountdownModel> onClick,
+                                        Consumer<CountdownModel> onShare,
                                         BiConsumer<Long, Boolean> onCollapsedChanged) {
         this.now = now;
         this.onClick = onClick;
+        this.onShare = onShare;
         this.onCollapsedChanged = onCollapsedChanged;
     }
 
@@ -93,6 +107,7 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
         holder.title.setText(item.getTitle());
         holder.applyColor(item.getColor());
         holder.itemView.setOnClickListener(v -> onClick.accept(item));
+        holder.share.setOnClickListener(v -> onShare.accept(item));
         holder.expand.setOnClickListener(v -> {
             boolean collapse = !collapsed.contains(item.getId());
             if (collapse) {
@@ -125,12 +140,114 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
         return (target.getSecond() == 0 ? WITHOUT_SECONDS : WITH_SECONDS).format(target);
     }
 
+    public boolean isCollapsed(long id) {
+        return collapsed.contains(id);
+    }
+
+    /**
+     * Draws the countdown as a picture to share: the card as it looks in the list (collapsed or
+     * not), without its buttons, on the screen background with the app name below.
+     *
+     * @param widthPx width of the picture; the height follows from the content
+     */
+    public static Bitmap renderShareImage(Context context, CountdownModel item, LocalDateTime now,
+                                          boolean collapsed, int widthPx) {
+        float density = context.getResources().getDisplayMetrics().density;
+        int padding = Math.round(12 * density);
+        LinearLayout frame = new LinearLayout(context);
+        frame.setOrientation(LinearLayout.VERTICAL);
+        frame.setPadding(0, padding, 0, padding);
+        frame.setBackgroundColor(MaterialColors.getColor(context,
+                com.google.android.material.R.attr.colorSurface, 0));
+
+        View card = LayoutInflater.from(context).inflate(R.layout.item_countdown, frame, false);
+        ViewHolder holder = new ViewHolder(card);
+        holder.title.setText(item.getTitle());
+        holder.applyColor(item.getColor());
+        holder.setCollapsed(collapsed);
+        holder.update(item, now);
+        holder.share.setVisibility(View.GONE);
+        holder.expand.setVisibility(View.GONE);
+        // The progress indicator draws nothing outside a window, so the picture gets a plain bar.
+        LinearProgressIndicator progress = holder.progress;
+        View bar = new View(context);
+        bar.setBackground(new ProgressBarDrawable(progress.getTrackColor(), progress.getIndicatorColor()[0],
+                (float) progress.getProgress() / progress.getMax()));
+        ViewGroup details = (ViewGroup) progress.getParent();
+        LinearLayout.LayoutParams barParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, progress.getTrackThickness());
+        barParams.topMargin = ((ViewGroup.MarginLayoutParams) progress.getLayoutParams()).topMargin;
+        details.addView(bar, details.indexOfChild(progress), barParams);
+        progress.setVisibility(View.GONE);
+        frame.addView(card);
+
+        TextView footer = new TextView(context);
+        footer.setText(R.string.app_name);
+        footer.setGravity(Gravity.CENTER);
+        footer.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_LabelMedium);
+        footer.setTextColor(MaterialColors.getColor(context,
+                com.google.android.material.R.attr.colorOnSurfaceVariant, 0));
+        footer.setPadding(0, Math.round(4 * density), 0, 0);
+        frame.addView(footer, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        frame.measure(View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        frame.layout(0, 0, frame.getMeasuredWidth(), frame.getMeasuredHeight());
+        Bitmap bitmap = Bitmap.createBitmap(frame.getMeasuredWidth(), frame.getMeasuredHeight(),
+                Bitmap.Config.ARGB_8888);
+        frame.draw(new Canvas(bitmap));
+        return bitmap;
+    }
+
+    /** A rounded track with the done part on top; used where the progress indicator cannot draw. */
+    static final class ProgressBarDrawable extends Drawable {
+        private final Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint indicator = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final float done;
+
+        ProgressBarDrawable(int trackColor, int indicatorColor, float done) {
+            track.setColor(trackColor);
+            indicator.setColor(indicatorColor);
+            this.done = Math.max(0, Math.min(1, done));
+        }
+
+        @Override
+        public void draw(@NonNull Canvas canvas) {
+            RectF r = new RectF(getBounds());
+            float radius = r.height() / 2;
+            canvas.drawRoundRect(r, radius, radius, track);
+            if (done > 0) {
+                r.right = r.left + Math.max(r.height(), r.width() * done);
+                canvas.drawRoundRect(r, radius, radius, indicator);
+            }
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+            track.setAlpha(alpha);
+            indicator.setAlpha(alpha);
+        }
+
+        @Override
+        public void setColorFilter(@Nullable ColorFilter filter) {
+            track.setColorFilter(filter);
+            indicator.setColorFilter(filter);
+        }
+
+        @Override
+        public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
+        }
+    }
+
     static class ViewHolder extends RecyclerView.ViewHolder {
         final TextView title;
         final TextView subtitle;
         final TextView target;
         final ImageView icon;
         final ImageView expand;
+        final ImageView share;
         final View details;
         final View dateUnits;
         final LinearProgressIndicator progress;
@@ -146,6 +263,7 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
             target = itemView.findViewById(R.id.countdown_target);
             icon = itemView.findViewById(R.id.countdown_icon);
             expand = itemView.findViewById(R.id.countdown_expand);
+            share = itemView.findViewById(R.id.countdown_share);
             details = itemView.findViewById(R.id.countdown_details);
             dateUnits = itemView.findViewById(R.id.countdown_date_units);
             progress = itemView.findViewById(R.id.countdown_progress);
