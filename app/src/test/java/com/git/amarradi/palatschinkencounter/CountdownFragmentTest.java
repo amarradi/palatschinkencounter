@@ -127,12 +127,13 @@ public class CountdownFragmentTest {
             s.onActivity(a -> {
                 View card = firstCard(a);
                 assertEquals(View.VISIBLE, card.findViewById(R.id.countdown_details).getVisibility());
-                assertEquals(View.GONE, card.findViewById(R.id.countdown_target).getVisibility());
+                assertEquals("Retirement", ((TextView) card.findViewById(R.id.countdown_title)).getText().toString());
 
                 card.findViewById(R.id.countdown_expand).performClick();
                 assertEquals(View.GONE, card.findViewById(R.id.countdown_details).getVisibility());
-                assertEquals("01.01.2028, 23:59:59",
-                        ((TextView) card.findViewById(R.id.countdown_target)).getText().toString());
+                // The target date follows the title, kept in one piece by non-breaking spaces.
+                assertEquals("Retirement\u200201.01.2028,\u00A023:59:59",
+                        ((TextView) card.findViewById(R.id.countdown_title)).getText().toString());
                 assertEquals("1 year 1 month 3 days 23:59:59",
                         ((TextView) card.findViewById(R.id.countdown_subtitle)).getText().toString());
                 assertEquals(a.getString(R.string.countdown_expand),
@@ -148,6 +149,8 @@ public class CountdownFragmentTest {
                 assertEquals(View.VISIBLE, card.findViewById(R.id.countdown_details).getVisibility());
                 assertEquals(a.getString(R.string.countdown_until, "01.01.2028, 23:59:59"),
                         ((TextView) card.findViewById(R.id.countdown_subtitle)).getText().toString());
+                assertEquals("Expanded, the title stands alone", "Retirement",
+                        ((TextView) card.findViewById(R.id.countdown_title)).getText().toString());
                 assertTrue(store.collapsed().isEmpty());
             });
         }
@@ -214,6 +217,27 @@ public class CountdownFragmentTest {
                         CountdownFragment.now(), true, 800);
                 assertEquals(800, expanded.getWidth());
                 assertTrue("Collapsed is two lines, so much lower", collapsed.getHeight() < expanded.getHeight() / 2);
+            });
+        }
+    }
+
+    @Test
+    public void longTitles_wrapInsteadOfBeingCut_alsoWhenCollapsed() {
+        String title = "Hochzeitstag mit einem sehr, sehr langen Titel, der nicht in eine Zeile passt";
+        store.save(new CountdownModel(1, title, LocalDateTime.of(2027, 5, 20, 0, 0)));
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                View card = firstCard(a);
+                TextView titleView = card.findViewById(R.id.countdown_title);
+                assertNull(titleView.getEllipsize());
+                assertEquals(Integer.MAX_VALUE, titleView.getMaxLines());
+
+                card.findViewById(R.id.countdown_expand).performClick();
+                card = firstCard(a);
+                titleView = card.findViewById(R.id.countdown_title);
+                assertNull(titleView.getEllipsize());
+                assertEquals(Integer.MAX_VALUE, titleView.getMaxLines());
+                assertTrue("The full title, then the date", titleView.getText().toString().startsWith(title));
             });
         }
     }

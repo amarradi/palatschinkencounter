@@ -9,8 +9,14 @@ import android.graphics.ColorFilter;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.RectF;
+import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
+import android.text.style.TypefaceSpan;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -23,6 +29,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.PluralsRes;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
 import androidx.core.graphics.ColorUtils;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -104,7 +111,6 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         CountdownModel item = items.get(position);
-        holder.title.setText(item.getTitle());
         holder.applyColor(item.getColor());
         holder.itemView.setOnClickListener(v -> onClick.accept(item));
         holder.share.setOnClickListener(v -> onShare.accept(item));
@@ -117,9 +123,11 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
             }
             onCollapsedChanged.accept(item.getId(), collapse);
             holder.setCollapsed(collapse);
+            holder.bindTitle(item);
             holder.update(item, now.get());
         });
         holder.setCollapsed(collapsed.contains(item.getId()));
+        holder.bindTitle(item);
         holder.update(item, now.get());
     }
 
@@ -162,9 +170,9 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
 
         View card = LayoutInflater.from(context).inflate(R.layout.item_countdown, frame, false);
         ViewHolder holder = new ViewHolder(card);
-        holder.title.setText(item.getTitle());
         holder.applyColor(item.getColor());
         holder.setCollapsed(collapsed);
+        holder.bindTitle(item);
         holder.update(item, now);
         holder.share.setVisibility(View.GONE);
         holder.expand.setVisibility(View.GONE);
@@ -244,7 +252,6 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
     static class ViewHolder extends RecyclerView.ViewHolder {
         final TextView title;
         final TextView subtitle;
-        final TextView target;
         final ImageView icon;
         final ImageView expand;
         final ImageView share;
@@ -260,7 +267,6 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
             super(itemView);
             title = itemView.findViewById(R.id.countdown_title);
             subtitle = itemView.findViewById(R.id.countdown_subtitle);
-            target = itemView.findViewById(R.id.countdown_target);
             icon = itemView.findViewById(R.id.countdown_icon);
             expand = itemView.findViewById(R.id.countdown_expand);
             share = itemView.findViewById(R.id.countdown_share);
@@ -316,13 +322,11 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
         }
 
         /**
-         * Collapsed, the card has two lines: the title with the target date next to it, and the
+         * Collapsed, the card shows the title with the target date after it, and the
          * remaining time below. Expanded, it shows all units and the progress.
          */
         void setCollapsed(boolean collapsed) {
             details.setVisibility(collapsed ? View.GONE : View.VISIBLE);
-            target.setVisibility(collapsed ? View.VISIBLE : View.GONE);
-            title.setMaxLines(collapsed ? 1 : 2);
             expand.setRotation(collapsed ? 180 : 0);
             expand.setContentDescription(itemView.getResources().getString(
                     collapsed ? R.string.countdown_expand : R.string.countdown_collapse));
@@ -332,11 +336,37 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
             return details.getVisibility() == View.GONE;
         }
 
+        /**
+         * The title wraps and is never cut. Collapsed, the target date follows it, smaller and in
+         * the secondary color, so a short title has the date next to it and a long one uses the
+         * full width.
+         */
+        void bindTitle(CountdownModel item) {
+            if (!isCollapsed()) {
+                title.setText(item.getTitle());
+                return;
+            }
+            // Non-breaking spaces keep the date in one piece when the line wraps.
+            String date = formatTarget(item).replace(' ', '\u00A0');
+            SpannableStringBuilder text = new SpannableStringBuilder(item.getTitle()).append("\u2002");
+            int start = text.length();
+            text.append(date);
+            int end = text.length();
+            text.setSpan(new RelativeSizeSpan(0.75f), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            text.setSpan(new ForegroundColorSpan(MaterialColors.getColor(title,
+                    com.google.android.material.R.attr.colorOnSurfaceVariant)), start, end,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            Typeface regular = ResourcesCompat.getFont(title.getContext(), R.font.opensans_regular);
+            if (regular != null) {
+                text.setSpan(new TypefaceSpan(regular), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+            title.setText(text);
+        }
+
         void update(CountdownModel item, LocalDateTime now) {
             DateDiff diff = DateDiff.between(now, item.getTarget());
             Resources res = itemView.getResources();
             if (isCollapsed()) {
-                target.setText(formatTarget(item));
                 subtitle.setText(formatCompact(res, diff));
             } else {
                 subtitle.setText(res.getString(diff.past ? R.string.countdown_since : R.string.countdown_until,
