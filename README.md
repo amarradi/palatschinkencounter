@@ -1,54 +1,169 @@
-# palatschinkencounter
+<p align="center">
+  <img src="images/icon.png" alt="Palatschinkencounter" width="140">
+</p>
 
-Der Palatschinkencounter ist ein Urlaubsprojekt als App für Android. Eine kleine Liebeserklärung an
-eine sehr leckere Vorspeise, Hauptspeise oder Nachspeise. Palatschinken sind auch bekannt als
-Pfannkuchen, Crepes oder Eierkuchen
+<h1 align="center">Palatschinkencounter</h1>
 
-# Installation
-Einfach den Palatschinkencounter in der aktuellen Version vom google PlayStore installieren.
+<p align="center">
+  <b>Palatschinken zählen, nach dem Familienrezept vom Balaton backen, Tage herunterzählen.</b><br>
+  <i>Count your pancakes, bake them from a family recipe, count down to special days.</i>
+</p>
 
-<a href='https://play.google.com/store/apps/details?id=com.git.amarradi.palatschinkencounter&pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1'><img alt='Jetzt bei Google Play' src='https://play.google.com/intl/en_us/badges/static/images/badges/de_badge_web_generic.png'/></a>
+<p align="center">
+  <a href="https://play.google.com/store/apps/details?id=com.git.amarradi.palatschinkencounter"><img alt="Jetzt bei Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/de_badge_web_generic.png" height="80"></a>
+</p>
 
-# Funktionsweise
-## Bestellung oder selbst machen
-* Entweder backt man seine selbst oder kauft sie am Strand. Das Rezept für die besten Palatschinken ist in App unter Einstellungen oder [hier](https://github.com/amarradi/palatschinkencounter/blob/master/README.md#das-rezept-und-die-zubereitung) zu finden
-## Zählen
-* Für jeden gegessenen Palatschinken drück man auf den Button +1 auf dem Display
+<p align="center">
+  <img alt="Version 2.2" src="https://img.shields.io/badge/version-2.2-7a5600">
+  <img alt="Android 9+" src="https://img.shields.io/badge/Android-9%2B-3ddc84?logo=android&logoColor=white">
+  <img alt="Lizenz Apache 2.0" src="https://img.shields.io/badge/Lizenz-Apache%202.0-blue">
+</p>
 
-# Das Rezept und die Zubereitung
+<p align="center">
+  <a href="#deutsch">Deutsch</a> · <a href="#english">English</a> · <a href="#das-familienrezept">Rezept</a> · <a href="#entwicklung">Entwicklung</a>
+</p>
 
-## Ich nehme für die besten ungarischen Palatschinken vom Balaton für 2 Personen folgende Zutaten
+---
 
-* 200 Gramm Weizenmehl (Typ 405)
-* 2 Eier
-* 300 ml Milch
-* 300 ml Mineralwasser, vorzugsweise mit Kohlensäure
-* 1 Prise Salz
-* 2 Esslöffel Sonnenblumenöl
-* 24 cm Pfanne
-* Ein wenig Öl oder Schmalz zum Backen
+<p align="center">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/1.png" width="190" alt="Zähler">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/2.png" width="190" alt="Countdowns">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/6.png" width="190" alt="Familienrezept">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/8.png" width="190" alt="Dunkles Design">
+</p>
 
-# Die Zubereitung der ungarischen Palatschinken
+## Deutsch
 
-* Als erstes bereite ich alle Zutaten vor. Mit einer Pfanne dieser Größe kann ich 5-6 Stück backen
-* Ich mixe die Eier leicht, bis ein homogener Teig entstanden ist
-* Dann füge ich das sorgfältig gesiebte Weizenmehl hinzu und mixe weiter
-* Ich mixe den Teig vorsichtig (bei niedriger Geschwindigkeit) weiter
-* Jetzt gieße ich vorsichtig die Milch und das kohlensäurehaltige Mineralwasser hinein
-* Zum Schluss gebe ich das Sonnenblumenöl und die Prise Salz unter ständigem mixen hinzu
-* Jetzt rühre ich den Teig noch einmal 5-7 Minuten lang gut durch
-* Jetzt lasse ich den Teig für 10-20 Minuten ruhen
-* In der Zwischenzeit kann ich die Pfanne mit einer sehr kleinen Menge Öl oder Schmalz erhitzen.
-  Achtung nicht zu heiß! Auf unserem Elektroherd habe ich bei Stufe 7 von 10 gute Ergebnisse erzielt
+Palatschinken gehen immer: als Vorspeise, Hauptspeise oder Nachspeise. Anderswo heißen sie
+Pfannkuchen, Crêpes oder Eierkuchen. Der Palatschinkencounter ist als Urlaubsprojekt am Balaton
+entstanden und eine kleine Liebeserklärung an sie.
 
-# Jetzt ist es Zeit, die Palatschinken zu backen :-)
+### 🥞 Zählen
+- Ein Tipp auf **+** und der nächste Palatschinken ist gezählt
+- Die App merkt sich, wann du zuletzt gezählt hast
+- Teile deinen Zählerstand als Bild mit Freunden
+- Lange auf die Zahl tippen setzt den Zähler zurück, versehentliches Zurücksetzen lässt sich rückgängig machen
 
-* Mit einer Schöpfkelle oder etwas anderem geeignetem, gebe ich relativ zügig so viel Teig in die
-  Pfanne, dass die Schicht dünn ist (hier ist es eine Sache des Ausprobierens)
-* Ich warte, bis die sichtbare Seite getrocknet ist, dann wende ich den Palatschinken
-* Wenn mir die Unterseite, die jetzt oben liegt, nicht braun genug ist, wende ich später ein zweites
-  Mal
-* Ich nehme den Palatschinken aus der Pfanne und kann ihn nach Belieben belegen oder bestreuen
-* Beim Belag ist alles möglich und alles erlaubt, von Thunfisch über Schinken bis hin zu Zimt und
-  Zucker kann ich alles empfehlen. Am besten schmeckt mir aber Aprikosenmarmelade
-* Danke Papa für das Rezept
+### 👨‍🍳 Backen
+Das Familienrezept für die besten ungarischen Palatschinken vom Balaton ist direkt in der App:
+alle Zutaten und jeder Schritt der Zubereitung. Wähle die Zahl der Portionen, und Mengen und
+Stückzahl rechnen sich automatisch mit.
+
+### ⏳ Vorfreuen
+- Countdowns für alles, worauf du dich freust: den nächsten Urlaub, einen Geburtstag, Weihnachten oder den nächsten Palatschinkenabend
+- Optionale Uhrzeit und eine eigene Farbe für jeden Countdown
+- Die Restzeit läuft live mit, ein Fortschrittsbalken zeigt, wie viel Zeit schon geschafft ist
+- Einklappen für eine kompakte Übersicht mit Titel, Datum und Restzeit
+- Countdown als Bild teilen
+- Benachrichtigung, sobald das Ziel erreicht ist
+
+### ✨ Außerdem
+- Helles und dunkles Design, standardmäßig passend zum System
+- Keine Werbung, kein Tracking, keine Internetverbindung nötig
+- Open Source unter der Apache-Lizenz 2.0
+
+<details>
+<summary><b>Alle Screenshots</b></summary>
+<br>
+<p>
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/1.png" width="160" alt="Zähler">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/2.png" width="160" alt="Countdowns">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/3.png" width="160" alt="Eingeklappte Countdowns">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/4.png" width="160" alt="Neuer Countdown">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/5.png" width="160" alt="Seitenmenü">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/6.png" width="160" alt="Familienrezept">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/7.png" width="160" alt="Über die App">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/8.png" width="160" alt="Dunkles Design">
+</p>
+</details>
+
+## English
+
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="190" alt="Counter">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="190" alt="Countdowns">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="190" alt="Family recipe">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8.png" width="190" alt="Dark theme">
+</p>
+
+Pancakes always work: as a starter, a main course or a dessert. In Hungary they are called
+palacsinta, in Austria Palatschinken, elsewhere crêpes. The Pancake Counter started as a holiday
+project at Lake Balaton and is a little declaration of love to them.
+
+- 🥞 **Count** – one tap on **+** per pancake, see when you last counted, share your count as a picture, reset with undo
+- 👨‍🍳 **Bake** – the family recipe for the best Hungarian pancakes, with amounts and number of pancakes scaled to your portions
+- ⏳ **Look forward** – live countdowns with optional time, colors, progress bar, compact collapsed view, sharing and a notification at the target
+- ✨ **Also** – light and dark theme, no ads, no tracking, works offline, open source
+
+<details>
+<summary><b>All screenshots</b></summary>
+<br>
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="160" alt="Counter">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="160" alt="Countdowns">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="160" alt="Collapsed countdowns">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="160" alt="New countdown">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="160" alt="Side menu">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="160" alt="Family recipe">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" width="160" alt="About">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8.png" width="160" alt="Dark theme">
+</p>
+</details>
+
+## Das Familienrezept
+
+Die besten ungarischen Palatschinken vom Balaton. Die Mengen reichen für **eine Portion, also 5–6
+Palatschinken** in einer 24-cm-Pfanne.
+
+| Zutat | Menge |
+|---|---|
+| Weizenmehl (Typ 405) | 200 g |
+| Eier | 2 |
+| Milch | 300 ml |
+| Mineralwasser, vorzugsweise mit Kohlensäure | 300 ml |
+| Salz | 1 Prise |
+| Sonnenblumenöl | 1 EL |
+| Öl oder Schmalz zum Backen | ein wenig |
+
+### Der Teig
+1. Alle Zutaten vorbereiten.
+2. Die Eier leicht mixen, bis eine homogene Masse entstanden ist.
+3. Vorsichtig bei niedriger Geschwindigkeit weitermixen.
+4. Langsam die Milch und das kohlensäurehaltige Mineralwasser hineingießen.
+5. Das gesiebte Mehl hinzufügen und weitermixen. Durch das Sieben lösen sich erste Klumpen auf.
+6. Zum Schluss Sonnenblumenöl und Salz unter ständigem Mixen dazugeben.
+7. Den Teig noch einmal 5–7 Minuten gut durchrühren.
+8. Den Teig 10–20 Minuten ruhen lassen.
+
+### Das Backen
+1. Die Pfanne mit sehr wenig Öl oder Schmalz erhitzen, aber nicht zu heiß. Auf unserem Elektroherd klappt Stufe 7 von 10 gut.
+2. Mit einer Schöpfkelle zügig so viel Teig in die Pfanne geben, dass die Schicht dünn ist. Hier hilft Ausprobieren.
+3. Wenden, sobald die sichtbare Seite getrocknet ist.
+4. Ist die Unterseite noch nicht braun genug, später ein zweites Mal wenden.
+5. Herausnehmen und nach Belieben belegen oder bestreuen.
+
+> **Belag:** Alles ist erlaubt, von Thunfisch über Schinken bis zu Zimt und Zucker.
+> Am besten schmeckt aber Aprikosenmarmelade. 🍑
+>
+> *Danke, Papa, für das Rezept!*
+
+## Entwicklung
+
+Die App ist in Java geschrieben und nutzt Material Components. Mindestversion ist Android 9 (API 28).
+
+```bash
+./gradlew assembleDebug              # Debug-APK bauen
+./gradlew testDebugUnitTest          # Unit-Tests (Robolectric)
+./gradlew connectedDebugAndroidTest  # UI-Tests auf Gerät oder Emulator
+./gradlew build                      # alles inklusive Lint und Release-APK
+```
+
+Die Texte und Screenshots für den Play Store liegen unter
+[`fastlane/metadata/android`](fastlane/metadata/android).
+
+Fehler gefunden oder eine Idee? Gern ein [Issue](https://github.com/amarradi/palatschinkencounter/issues)
+aufmachen oder einen Pull Request schicken.
+
+## Lizenz
+
+Veröffentlicht unter der [Apache License 2.0](LICENSE.md).
