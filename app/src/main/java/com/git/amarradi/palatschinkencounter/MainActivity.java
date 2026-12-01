@@ -18,6 +18,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.ImageButton;
 import android.widget.TextView;
@@ -26,6 +28,8 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
+import androidx.annotation.VisibleForTesting;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
@@ -76,6 +80,7 @@ public class MainActivity extends AppCompatActivity implements WipeDataDialog.Wi
     private TextView textView;
     private TextView tvSaveDate;
     private DrawerLayout drawerLayout;
+    private boolean countdownMode;
     private ActionBarDrawerToggle drawerToggle;
     private String saveDate;
 
@@ -236,6 +241,34 @@ public class MainActivity extends AppCompatActivity implements WipeDataDialog.Wi
         ViewCompat.requestApplyInsets(header);
     }
 
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        if (countdownMode) {
+            getMenuInflater().inflate(R.menu.menu_countdown, menu);
+        }
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.action_countdown_info) {
+            showCountdownInfo();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    /** Explains how countdowns work; opened with the info button over the countdowns. */
+    @VisibleForTesting
+    AlertDialog showCountdownInfo() {
+        return new MaterialAlertDialogBuilder(this)
+                .setIcon(R.drawable.outline_hourglass_24)
+                .setTitle(R.string.countdown_info)
+                .setMessage(R.string.countdowns_about)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
     /** Light, dark or follow the system; applied immediately and remembered. */
     private void showThemeDialog() {
         String[] values = {
@@ -267,6 +300,8 @@ public class MainActivity extends AppCompatActivity implements WipeDataDialog.Wi
     }
 
     private void showMode(boolean countdown) {
+        countdownMode = countdown;
+        invalidateOptionsMenu(); // the info button belongs to the countdowns only
         // The toolbar names the screen: the app name over the pancakes, "Countdown" over the countdowns.
         // Activity.setTitle() is ignored once the toolbar has a title of its own (app:title).
         getSupportActionBar().setTitle(countdown ? R.string.countdown_screen_title : R.string.app_name);

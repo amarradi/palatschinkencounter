@@ -407,6 +407,24 @@ public class CountdownFragmentTest {
     }
 
     @Test
+    public void infoButton_onlyOverCountdowns_explainsThem() {
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                MaterialToolbar toolbar = a.findViewById(R.id.toolbar);
+                assertNotNull(toolbar.getMenu().findItem(R.id.action_countdown_info));
+                assertTrue(a.onOptionsItemSelected(toolbar.getMenu().findItem(R.id.action_countdown_info)));
+                AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
+                assertTrue(dialog.isShowing());
+                assertEquals(a.getString(R.string.countdowns_about).trim(),
+                        ((TextView) dialog.findViewById(android.R.id.message)).getText().toString().trim());
+
+                select(a, R.id.nav_pancakes);
+                assertEquals("No info button over the pancakes", 0, toolbar.getMenu().size());
+            });
+        }
+    }
+
+    @Test
     public void navigationDrawer_switchesAndIsRemembered() {
         context.getSharedPreferences(MainActivity.SHARED_PREFS, MODE_PRIVATE).edit()
                 .putString(MainActivity.MAIN_MODE, MainActivity.MODE_PANCAKES).commit();

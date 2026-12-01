@@ -38,12 +38,13 @@
         world. With the pancake counter and the recipe, everyone is now able to prepare the best
         pancakes in the world and even track them. The recipe adjusts its amounts to the number of
         portions you want to bake.</string>
-    <string name="countdowns_about">New in version 2.1: countdowns. Use the switch at the top of the
-        home screen to change between counting pancakes and your countdowns. Create a countdown for
-        any date you are looking forward to, with an optional time and a color of its own. The
-        remaining time runs live down to the second, a progress bar shows how much of the waiting is
-        already done, and a notification tells you as soon as the moment has come. Tap a countdown
-        to edit or delete it.</string>
+    <string name="countdown_info">How countdowns work</string>
+    <string name="countdowns_about">Use the menu at the top left to change between
+        counting pancakes and your countdowns. Create a countdown for any date you are looking forward
+        to, with an optional time and a color of its own. The remaining time runs live down to the
+        second, a progress bar shows how much of the waiting is already done, and a notification tells
+        you as soon as the moment has come. The arrow collapses a countdown to two lines. Tap a
+        countdown to edit or delete it.</string>
     <string name="really_important">We always choose the best in life, it is the same with
         hungarian pancakes. We never satisfy ourselves with the second best pancakes.
         It is the same in our own lives. Only the best is just good enough. Have you already made
