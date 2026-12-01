@@ -116,7 +116,7 @@
 
     </string-array>
     <string name="thanks">Thank you dad for the recipe.</string>
-    <string name="txt_menu_item_recipe">The pancake recipe</string>
+    <string name="txt_menu_item_recipe">Family recipe</string>
 
 
     <plurals name="pancake_ingredients">

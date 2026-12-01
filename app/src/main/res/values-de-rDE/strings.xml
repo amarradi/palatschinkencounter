@@ -39,7 +39,7 @@
         gut genug. Hast du die beste Entscheidung deines Lebens bereits getroffen? <b>Hast Du
             dein Leben Jesus übergeben?</b></string>
     <string name="share">Über den Button in der rechten unteren Ecke des Palatschinkenzählers kann man seinen aktuellen Zählerstand mit Freunden teilen.</string>
-    <string name="txt_menu_item_recipe">Das Palatschinkenrezept</string>
+    <string name="txt_menu_item_recipe">Familienrezept</string>
     <string name="txt_recipe_entry_txt">Rezept für die besten ungarischen Pfannkuchen vom Balaton</string>
     <!-- One per ingredient, in the order of R.array.Ingredients -->
     <plurals name="ingredient_flour">
