@@ -18,6 +18,13 @@
     Welt sein. Mit dem Palatschinkencounter und dem Rezept ist jetzt jeder in der Lage die besten
     Palatschinken der Welt zuzubereiten und sogar mitzuzählen. Das Rezept rechnet die Mengen
     passend zur gewünschten Anzahl an Portionen um.</string>
+    <string name="countdown_verse">„Lass uns begreifen, wie viel Zeit uns noch bleibt, damit Weisheit unser Wesen bestimmt.“</string>
+    <string name="countdown_verse_reference">Psalm 90,12</string>
+    <string name="countdown_reflection">Wir zählen vieles im Leben: Geld, Alter, Zimmer einer
+        Wohnung, den Weg zur Arbeit. Was wir aber nicht zählen können, ist, wie viel Zeit uns noch zum
+        Leben bleibt. Wann wir sterben, wissen wir nicht. Das steht nicht in unserer Hand. Unser Leben
+        liegt in der Hand Gottes, und er allein entscheidet, wann wir sterben. Nimm dir heute einen
+        ruhigen Moment und frag dich: Wofür lebe ich? Was ist zwischen mir und Gott noch offen?</string>
     <string name="countdown_info">So funktionieren Countdowns</string>
     <string name="countdowns_about">Über das Menü oben links wechselst du zwischen dem
         Palatschinkenzähler und deinen Countdowns. Lege für jedes Datum, auf das du dich freust, einen
@@ -79,11 +86,15 @@
     <string name="image">Bild</string>
     <string name="reset">Zähler zurückgesetzt</string>
     <string name="havefun">Habt Spaß :-)</string>
+    <string name="about_title_pancakes">Die besten Palatschinken</string>
+    <string name="about_title_share">Teilen</string>
+    <string name="about_title_reset">Zähler zurücksetzen</string>
+    <string name="about_title_faith">Das Wichtigste</string>
+    <string name="about_title_open_source">Open Source</string>
 
     <string name="pancake_ingredients">Zutaten für %1$d Portion</string>
     <string name="pancake_preparation">Die Zubereitung</string>
-    <string name="itsos">Dieses Projekt ist OpenSource und auf\n
-        <a href="https://github.com/amarradi/palatschinkencounter">GitHub</a> zu finden.</string>
+    <string name="itsos">Dieses Projekt ist OpenSource und auf\n<a href="https://github.com/amarradi/palatschinkencounter">GitHub</a> zu finden.</string>
 
 
 

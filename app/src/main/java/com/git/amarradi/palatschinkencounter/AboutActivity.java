@@ -28,8 +28,7 @@ public class AboutActivity extends AppCompatActivity {
         TextView oss = findViewById(R.id.itsos);
         oss.setMovementMethod(LinkMovementMethod.getInstance());
         TextView appVersion = findViewById(R.id.tvVersion);
-        @SuppressLint({"StringFormatInvalid", "LocalSuppress"}) String version = String.format(getResources().getString(R.string.version), BuildConfig.VERSION_NAME);
-        appVersion.setText(version);
+        appVersion.setText(getString(R.string.changelog_version, BuildConfig.VERSION_NAME));
     }
 
 }

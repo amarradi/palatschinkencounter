@@ -29,15 +29,26 @@
     <string name="about">About the App</string>
     <string name="image">image</string>
     <string name="reset">reset counter</string>
-    <string name="version" translatable="false">%1$s</string>
     <string name="share_counter">I have eaten %1$s pancakes</string>
     <string name="havefun">have fun :-)</string>
+    <string name="about_title_pancakes">The best pancakes</string>
+    <string name="about_title_share">Sharing</string>
+    <string name="about_title_reset">Resetting the counter</string>
+    <string name="about_title_faith">What matters most</string>
+    <string name="about_title_open_source">Open source</string>
     <string name="share">You can share your current meter reading with friends using the button in the bottom right corner of the pancake counter.</string>
     <string name="resethowto">It is not necessary and under absolutely no circumstances recommended to ever reset the counter. If you want to do it anyway, you should tap and hold your counter on the home page. After resetting the counter and letting the time to undo the counter elapse, the counter will be permanently deleted.</string>
     <string name="intention">If you like pancakes, then of course they should be the best in the
         world. With the pancake counter and the recipe, everyone is now able to prepare the best
         pancakes in the world and even track them. The recipe adjusts its amounts to the number of
         portions you want to bake.</string>
+    <string name="countdown_verse">“So teach us to number our days, that we may apply our hearts unto wisdom.”</string>
+    <string name="countdown_verse_reference">Psalm 90:12</string>
+    <string name="countdown_reflection">We count many things in life: money, age, the rooms of a
+        flat, the way to work. What we cannot count is how much time we have left to live. We do not
+        know when we will die. That is not in our hands. Our life is in God\'s hands, and he alone
+        decides when we die. Take a quiet moment today and ask yourself: What am I living for? What is
+        still unresolved between me and God?</string>
     <string name="countdown_info">How countdowns work</string>
     <string name="countdowns_about">Use the menu at the top left to change between
         counting pancakes and your countdowns. Create a countdown for any date you are looking forward
@@ -97,8 +108,7 @@
 
 
     <string name="pancake_preparation">The preparation</string>
-    <string name="itsos">This project is open source and can be found under\n
-        <a href="https://github.com/amarradi/palatschinkencounter">GitHub</a>.</string>
+    <string name="itsos">This project is open source and can be found under\n<a href="https://github.com/amarradi/palatschinkencounter">GitHub</a>.</string>
 
 
     <string name="changelogActivity" translatable="false">Changelog</string>
