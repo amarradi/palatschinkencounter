@@ -110,6 +110,8 @@
     <string name="darkmode_preference_key">darkmode</string>
     <string name="system_preference_key">follow system (standard)</string>
     <string name="change">Changelog of the current version and licence</string>
+    <string name="changelog_version">Version %1$s</string>
+    <string name="changelog_latest">Latest</string>
     <string name="item_share">share</string>
     <string name="share_with">share via</string>
 
