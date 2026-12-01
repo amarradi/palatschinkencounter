@@ -1,3 +1,1 @@
-<p>
-Mit dieser App kannst du alle deine gegessenen Palatschinken zählen.
-</p>
+Palatschinken zählen, nach Papas Rezept vom Balaton backen, Tage herunterzählen

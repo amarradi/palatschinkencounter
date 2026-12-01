@@ -1,4 +1,25 @@
-<p>
-Der Palatschinkencounter ist ein Urlaubsprojekt als App für Android. Eine kleine Liebeserklärung an eine sehr leckere Vorspeise, Hauptspeise oder Nachspeise. Palatschinken sind auch bekannt als Pfannkuchen, Crepes oder Eierkuchen
-</p>
-<p>Wenn man Palatschinken mag, dann sollten das natürlich die besten der Welt sein. Mit dem Palatschinkencounter und dem Rezept ist jeder in der Lage die besten Palatschinken der Welt zuzubereiten und sogar mitzuzählen.</p>
+Palatschinken gehen immer: als Vorspeise, Hauptspeise oder Nachspeise. Anderswo heißen sie Pfannkuchen, Crêpes oder Eierkuchen. Der Palatschinkencounter ist als Urlaubsprojekt am Balaton entstanden und eine kleine Liebeserklärung an sie.
+
+ZÄHLEN
+• Ein Tipp auf + und der nächste Palatschinken ist gezählt
+• Die App merkt sich, wann du zuletzt gezählt hast
+• Teile deinen Zählerstand als Bild mit Freunden
+• Lange auf die Zahl tippen setzt den Zähler zurück, versehentliches Zurücksetzen lässt sich rückgängig machen
+
+BACKEN
+Papas Rezept für die besten ungarischen Palatschinken vom Balaton ist direkt in der App: alle Zutaten und jeder Schritt der Zubereitung. Wähle die Zahl der Portionen, und Mengen und Stückzahl rechnen sich automatisch mit.
+
+VORFREUEN
+• Lege Countdowns für alles an, worauf du dich freust: den nächsten Urlaub, einen Geburtstag, Weihnachten oder den nächsten Palatschinkenabend
+• Mit optionaler Uhrzeit und einer eigenen Farbe für jeden Countdown
+• Die Restzeit läuft live mit, ein Fortschrittsbalken zeigt, wie viel Zeit schon geschafft ist
+• Countdowns lassen sich einklappen, dann siehst du Titel, Datum und Restzeit kompakt auf einen Blick
+• Teile einen Countdown als Bild
+• Eine Benachrichtigung meldet sich, sobald das Ziel erreicht ist
+
+AUSSERDEM
+• Helles und dunkles Design, standardmäßig passend zum System
+• Keine Werbung, kein Tracking, keine Internetverbindung nötig
+• Open Source: github.com/amarradi/palatschinkencounter
+
+Viel Spaß beim Backen, Essen und Zählen!
