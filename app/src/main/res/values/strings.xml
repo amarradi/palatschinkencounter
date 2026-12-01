@@ -181,6 +181,7 @@
     <plurals name="countdown_unit_seconds"><item quantity="one">second</item><item quantity="other">seconds</item></plurals>
     <string name="mode_pancakes">Pancakes</string>
     <string name="mode_countdown">Countdowns</string>
+    <string name="countdown_screen_title">Countdown</string>
     <string name="drawer_open">Open navigation</string>
     <string name="drawer_close">Close navigation</string>
     <string name="no_mail_app">No email app found</string>

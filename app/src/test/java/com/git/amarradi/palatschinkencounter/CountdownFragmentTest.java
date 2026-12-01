@@ -418,7 +418,7 @@ public class CountdownFragmentTest {
                 assertEquals(R.id.nav_pancakes, navigation(a).getCheckedItem().getItemId());
 
                 select(a, R.id.nav_countdowns);
-                assertEquals("The toolbar keeps the app name", a.getString(R.string.app_name), toolbarTitle(a));
+                assertEquals("Countdown", toolbarTitle(a));
                 assertEquals(R.id.nav_countdowns, navigation(a).getCheckedItem().getItemId());
                 assertEquals(View.GONE, a.findViewById(R.id.pancake_view).getVisibility());
                 assertEquals(View.GONE, a.findViewById(R.id.floatingActionButton).getVisibility());
@@ -429,12 +429,14 @@ public class CountdownFragmentTest {
             s.onActivity(a -> {
                 assertEquals("Mode survives a restart", View.GONE, a.findViewById(R.id.pancake_view).getVisibility());
                 assertFalse(fragment(a).isHidden());
+                assertEquals("Countdown", toolbarTitle(a));
                 assertEquals(R.id.nav_countdowns, navigation(a).getCheckedItem().getItemId());
 
                 select(a, R.id.nav_pancakes);
                 assertEquals(View.VISIBLE, a.findViewById(R.id.pancake_view).getVisibility());
                 assertEquals(View.VISIBLE, a.findViewById(R.id.floatingActionButton).getVisibility());
                 assertTrue(fragment(a).isHidden());
+                assertEquals(a.getString(R.string.app_name), toolbarTitle(a));
             });
         }
         assertEquals(MainActivity.MODE_PANCAKES, context.getSharedPreferences(MainActivity.SHARED_PREFS, MODE_PRIVATE)

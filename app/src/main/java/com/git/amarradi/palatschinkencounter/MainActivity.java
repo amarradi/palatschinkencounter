@@ -267,6 +267,9 @@ public class MainActivity extends AppCompatActivity implements WipeDataDialog.Wi
     }
 
     private void showMode(boolean countdown) {
+        // The toolbar names the screen: the app name over the pancakes, "Countdown" over the countdowns.
+        // Activity.setTitle() is ignored once the toolbar has a title of its own (app:title).
+        getSupportActionBar().setTitle(countdown ? R.string.countdown_screen_title : R.string.app_name);
         findViewById(R.id.pancake_view).setVisibility(countdown ? View.GONE : View.VISIBLE);
         floatingActionButton.setVisibility(countdown ? View.GONE : View.VISIBLE);
 
