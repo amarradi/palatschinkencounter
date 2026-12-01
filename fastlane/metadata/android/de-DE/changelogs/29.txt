@@ -1,0 +1,6 @@
+* Neu: Countdowns einklappen – zwei Zeilen mit Titel, Zieldatum und Restzeit
+* Neues Design der Countdowns mit Uhr-Kacheln und Häkchen am Ziel
+* Einheiten mit 0 werden weggelassen
+* Navigation und Einstellungen im Seitenmenü
+* Übersichtlicherer Changelog
+* Seitenmenü unter Android 15+ nicht mehr abgeschnitten

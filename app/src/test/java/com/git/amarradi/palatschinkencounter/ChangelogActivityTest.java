@@ -32,9 +32,11 @@ public class ChangelogActivityTest {
                 assertEquals("Version " + BuildConfig.VERSION_NAME,
                         ((TextView) latest.findViewById(R.id.release_version)).getText().toString());
                 assertEquals(View.VISIBLE, latest.findViewById(R.id.release_latest).getVisibility());
-                assertEquals("30.11.2026", ((TextView) latest.findViewById(R.id.release_date)).getText().toString());
+                assertEquals("01.12.2026", ((TextView) latest.findViewById(R.id.release_date)).getText().toString());
                 ViewGroup entries = latest.findViewById(R.id.release_entries);
-                assertEquals(8, entries.getChildCount());
+                assertEquals(7, entries.getChildCount());
+                assertEquals("The older releases follow", 2, releases.getChildCount());
+                assertEquals(View.GONE, releases.getChildAt(1).findViewById(R.id.release_latest).getVisibility());
                 String first = ((TextView) entries.getChildAt(0).findViewById(R.id.entry_text)).getText().toString();
                 assertFalse("No Markdown markers", first.startsWith("*"));
             });

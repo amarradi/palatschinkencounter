@@ -1,3 +1,13 @@
+## [2.2] - 2026-12-01
+
+* Neu: Countdowns lassen sich einklappen – dann zeigen sie in zwei Zeilen den Titel mit Zieldatum und die verbleibende Zeit, z. B. „1 Jahr 17 Tage 08:05:03“
+* Neues Design der Countdowns: farbig getönte Karten, Stunden, Minuten und Sekunden in Kacheln wie bei einer Uhr, ein Häkchen sobald das Ziel erreicht ist
+* Einheiten, die noch 0 sind (z. B. „0 Jahre 0 Monate“), werden weggelassen
+* Über den Countdowns steht jetzt „Countdown“
+* Navigation und Einstellungen sind in ein Seitenmenü umgezogen, das Design ist noch einheitlicher
+* Der Changelog ist übersichtlicher gestaltet
+* Unter Android 15 und neuer ist das Seitenmenü oben nicht mehr abgeschnitten
+
 ## [2.1] - 2026-11-30
 
 * Neu: Countdowns – auf der Startseite kann jetzt zwischen Palatschinken zählen und Countdowns umgeschaltet werden
