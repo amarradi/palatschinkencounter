@@ -29,6 +29,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -46,15 +49,25 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
     private final List<CountdownModel> items = new ArrayList<>();
     private final Supplier<LocalDateTime> now;
     private final Consumer<CountdownModel> onClick;
+    private final BiConsumer<Long, Boolean> onCollapsedChanged;
+    private final Set<Long> collapsed = new HashSet<>();
 
-    public RecyclerViewCountdownAdapter(Supplier<LocalDateTime> now, Consumer<CountdownModel> onClick) {
+    /**
+     * @param onCollapsedChanged told the id and the new state when a card is collapsed or expanded,
+     *                           so it can be remembered
+     */
+    public RecyclerViewCountdownAdapter(Supplier<LocalDateTime> now, Consumer<CountdownModel> onClick,
+                                        BiConsumer<Long, Boolean> onCollapsedChanged) {
         this.now = now;
         this.onClick = onClick;
+        this.onCollapsedChanged = onCollapsedChanged;
     }
 
-    public void setItems(List<CountdownModel> countdowns) {
+    public void setItems(List<CountdownModel> countdowns, Set<Long> collapsedIds) {
         items.clear();
         items.addAll(countdowns);
+        collapsed.clear();
+        collapsed.addAll(collapsedIds);
         notifyDataSetChanged();
     }
 
@@ -80,6 +93,18 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
         holder.title.setText(item.getTitle());
         holder.applyColor(item.getColor());
         holder.itemView.setOnClickListener(v -> onClick.accept(item));
+        holder.expand.setOnClickListener(v -> {
+            boolean collapse = !collapsed.contains(item.getId());
+            if (collapse) {
+                collapsed.add(item.getId());
+            } else {
+                collapsed.remove(item.getId());
+            }
+            onCollapsedChanged.accept(item.getId(), collapse);
+            holder.setCollapsed(collapse);
+            holder.update(item, now.get());
+        });
+        holder.setCollapsed(collapsed.contains(item.getId()));
         holder.update(item, now.get());
     }
 
@@ -103,7 +128,10 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
     static class ViewHolder extends RecyclerView.ViewHolder {
         final TextView title;
         final TextView subtitle;
+        final TextView target;
         final ImageView icon;
+        final ImageView expand;
+        final View details;
         final View dateUnits;
         final LinearProgressIndicator progress;
         final TextView status;
@@ -115,7 +143,10 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
             super(itemView);
             title = itemView.findViewById(R.id.countdown_title);
             subtitle = itemView.findViewById(R.id.countdown_subtitle);
+            target = itemView.findViewById(R.id.countdown_target);
             icon = itemView.findViewById(R.id.countdown_icon);
+            expand = itemView.findViewById(R.id.countdown_expand);
+            details = itemView.findViewById(R.id.countdown_details);
             dateUnits = itemView.findViewById(R.id.countdown_date_units);
             progress = itemView.findViewById(R.id.countdown_progress);
             status = itemView.findViewById(R.id.countdown_status);
@@ -166,11 +197,33 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
             return d;
         }
 
+        /**
+         * Collapsed, the card has two lines: the title with the target date next to it, and the
+         * remaining time below. Expanded, it shows all units and the progress.
+         */
+        void setCollapsed(boolean collapsed) {
+            details.setVisibility(collapsed ? View.GONE : View.VISIBLE);
+            target.setVisibility(collapsed ? View.VISIBLE : View.GONE);
+            title.setMaxLines(collapsed ? 1 : 2);
+            expand.setRotation(collapsed ? 180 : 0);
+            expand.setContentDescription(itemView.getResources().getString(
+                    collapsed ? R.string.countdown_expand : R.string.countdown_collapse));
+        }
+
+        boolean isCollapsed() {
+            return details.getVisibility() == View.GONE;
+        }
+
         void update(CountdownModel item, LocalDateTime now) {
             DateDiff diff = DateDiff.between(now, item.getTarget());
             Resources res = itemView.getResources();
-            subtitle.setText(res.getString(diff.past ? R.string.countdown_since : R.string.countdown_until,
-                    formatTarget(item)));
+            if (isCollapsed()) {
+                target.setText(formatTarget(item));
+                subtitle.setText(formatCompact(res, diff));
+            } else {
+                subtitle.setText(res.getString(diff.past ? R.string.countdown_since : R.string.countdown_until,
+                        formatTarget(item)));
+            }
             setUnit(years, R.plurals.countdown_unit_years, diff.years, false);
             setUnit(months, R.plurals.countdown_unit_months, diff.months, false);
             setUnit(weeks, R.plurals.countdown_unit_weeks, diff.weeks, false);
@@ -199,6 +252,26 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
                     ? res.getString(R.string.countdown_reached)
                     : res.getString(R.string.countdown_progress, formatPercent(done),
                             DATE_ONLY.format(item.getCreated())));
+        }
+
+        /**
+         * The remaining time in one line: years, months and days written out, each left out when
+         * it is zero, then the clock – "1 year 2 days 08:48:53". Weeks count as days.
+         */
+        static String formatCompact(Resources res, DateDiff diff) {
+            StringBuilder text = new StringBuilder();
+            appendUnit(text, res, R.plurals.countdown_unit_years, diff.years);
+            appendUnit(text, res, R.plurals.countdown_unit_months, diff.months);
+            appendUnit(text, res, R.plurals.countdown_unit_days, diff.weeks * 7 + diff.days);
+            return text.append(String.format(Locale.ROOT, "%02d:%02d:%02d",
+                    diff.hours, diff.minutes, diff.seconds)).toString();
+        }
+
+        private static void appendUnit(StringBuilder text, Resources res, @PluralsRes int label, long value) {
+            if (value != 0) {
+                int quantity = (int) Math.min(value, Integer.MAX_VALUE);
+                text.append(value).append(' ').append(res.getQuantityString(label, quantity)).append(' ');
+            }
         }
 
         /** One decimal and rounded down, so long countdowns visibly move and never show 100 early. */

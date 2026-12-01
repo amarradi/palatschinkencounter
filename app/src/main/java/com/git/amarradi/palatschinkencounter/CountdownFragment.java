@@ -99,7 +99,7 @@ public class CountdownFragment extends Fragment {
         notificationHint = view.findViewById(R.id.notification_hint);
         view.findViewById(R.id.notification_allow).setOnClickListener(v -> allowNotifications());
         RecyclerView list = view.findViewById(R.id.rv_countdowns);
-        adapter = new RecyclerViewCountdownAdapter(CountdownFragment::now, this::showEditor);
+        adapter = new RecyclerViewCountdownAdapter(CountdownFragment::now, this::showEditor, store::setCollapsed);
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
         list.setAdapter(adapter);
         // Live updates use payloads; no change animation, so the numbers don't flicker.
@@ -144,7 +144,7 @@ public class CountdownFragment extends Fragment {
 
     private void reload() {
         List<CountdownModel> countdowns = store.load();
-        adapter.setItems(countdowns);
+        adapter.setItems(countdowns, store.collapsed());
         empty.setVisibility(countdowns.isEmpty() ? View.VISIBLE : View.GONE);
     }
 

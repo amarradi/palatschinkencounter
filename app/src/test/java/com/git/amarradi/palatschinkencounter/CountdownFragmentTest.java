@@ -115,6 +115,63 @@ public class CountdownFragmentTest {
     }
 
     @Test
+    public void card_collapsesToTitleDateAndCompactCountdown_andStaysCollapsed() {
+        store.save(new CountdownModel(1, "Retirement", LocalDateTime.of(2028, 1, 1, 23, 59, 59)));
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                View card = firstCard(a);
+                assertEquals(View.VISIBLE, card.findViewById(R.id.countdown_details).getVisibility());
+                assertEquals(View.GONE, card.findViewById(R.id.countdown_target).getVisibility());
+
+                card.findViewById(R.id.countdown_expand).performClick();
+                assertEquals(View.GONE, card.findViewById(R.id.countdown_details).getVisibility());
+                assertEquals("01.01.2028, 23:59:59",
+                        ((TextView) card.findViewById(R.id.countdown_target)).getText().toString());
+                assertEquals("1 year 1 month 3 days 23:59:59",
+                        ((TextView) card.findViewById(R.id.countdown_subtitle)).getText().toString());
+                assertEquals(a.getString(R.string.countdown_expand),
+                        card.findViewById(R.id.countdown_expand).getContentDescription());
+            });
+            s.recreate();
+            s.onActivity(a -> {
+                View card = firstCard(a);
+                assertEquals("Collapsed state survives a restart", View.GONE,
+                        card.findViewById(R.id.countdown_details).getVisibility());
+
+                card.findViewById(R.id.countdown_expand).performClick();
+                assertEquals(View.VISIBLE, card.findViewById(R.id.countdown_details).getVisibility());
+                assertEquals(a.getString(R.string.countdown_until, "01.01.2028, 23:59:59"),
+                        ((TextView) card.findViewById(R.id.countdown_subtitle)).getText().toString());
+                assertTrue(store.collapsed().isEmpty());
+            });
+        }
+    }
+
+    @Test
+    public void collapsedCard_leavesOutZeroUnits_andCountsWeeksAsDays() {
+        // From 29.11.2026 00:00: 1 year 0 months 17 days; 0 years 0 months 4 days; only hours left.
+        store.save(new CountdownModel(1, "Next year", LocalDateTime.of(2027, 12, 16, 8, 5, 3)));
+        store.save(new CountdownModel(2, "Birthday", LocalDateTime.of(2026, 12, 3, 18, 30)));
+        store.save(new CountdownModel(3, "Tonight", LocalDateTime.of(2026, 11, 29, 20, 0)));
+        store.setCollapsed(1, true);
+        store.setCollapsed(2, true);
+        store.setCollapsed(3, true);
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                firstCard(a);
+                RecyclerView rv = a.findViewById(R.id.rv_countdowns);
+                assertEquals("20:00:00", compact(rv.getChildAt(0)));
+                assertEquals("4 days 18:30:00", compact(rv.getChildAt(1)));
+                assertEquals("1 year 17 days 08:05:03", compact(rv.getChildAt(2)));
+            });
+        }
+    }
+
+    private static String compact(View card) {
+        return ((TextView) card.findViewById(R.id.countdown_subtitle)).getText().toString();
+    }
+
+    @Test
     public void leadingZeroUnits_areHidden() {
         // 0 years, 0 months, 0 weeks, 4 days, 18:30:00 – a zero after the first unit stays.
         store.save(new CountdownModel(1, "Birthday", LocalDateTime.of(2026, 12, 3, 18, 30)));

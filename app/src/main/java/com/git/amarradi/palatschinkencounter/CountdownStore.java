@@ -13,13 +13,18 @@ import org.json.JSONObject;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Keeps the countdowns as a JSON array in the app's shared preferences and their alarms in sync. */
 public final class CountdownStore {
 
     public static final String COUNTDOWNS = "countdowns";
+    /** Ids of the countdowns whose card is collapsed to two lines. */
+    public static final String COLLAPSED = "countdowns_collapsed";
 
     private final SharedPreferences prefs;
     private final Context context;
@@ -74,6 +79,32 @@ public final class CountdownStore {
         all.removeIf(c -> c.getId() == id);
         write(all);
         CountdownAlarms.cancel(context, id);
+    }
+
+    /**
+     * Ids of the collapsed cards. Deleting a countdown keeps its id here, so undoing the delete
+     * brings the card back as it was.
+     */
+    public Set<Long> collapsed() {
+        Set<Long> ids = new HashSet<>();
+        for (String id : prefs.getStringSet(COLLAPSED, Collections.emptySet())) {
+            try {
+                ids.add(Long.parseLong(id));
+            } catch (NumberFormatException e) {
+                Log.w("CountdownStore", "Skipping invalid collapsed id " + id);
+            }
+        }
+        return ids;
+    }
+
+    public void setCollapsed(long id, boolean collapsed) {
+        Set<String> ids = new HashSet<>(prefs.getStringSet(COLLAPSED, Collections.emptySet()));
+        if (collapsed) {
+            ids.add(String.valueOf(id));
+        } else {
+            ids.remove(String.valueOf(id));
+        }
+        prefs.edit().putStringSet(COLLAPSED, ids).apply();
     }
 
     public long newId() {
