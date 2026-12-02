@@ -1,0 +1,1 @@
+* Technische Anpassung, damit die App auf F-Droid gebaut werden kann
