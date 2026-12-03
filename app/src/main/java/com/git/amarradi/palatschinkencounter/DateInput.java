@@ -6,16 +6,19 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoField;
+import java.time.temporal.TemporalAccessor;
 import java.util.Locale;
 
 /**
  * Lenient parsing of typed dates and times, e.g. "1.1.2050", "01.01.50", "1-1-2050"
- * and "8", "8:30", "08:30:15". Formats back to "dd.MM.yyyy" / "HH:mm:ss".
+ * and "8", "8:30", "08:30:15". Formats back to "dd.MM.yyyy" / "HH:mm" or "HH:mm:ss".
  */
 public final class DateInput {
 
     public static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd.MM.uuuu", Locale.GERMAN);
     public static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss", Locale.GERMAN);
+    private static final DateTimeFormatter TIME_SHORT = DateTimeFormatter.ofPattern("HH:mm", Locale.GERMAN);
 
     private DateInput() {
     }
@@ -32,6 +35,11 @@ public final class DateInput {
         } catch (DateTimeException e) {
             return null;
         }
+    }
+
+    /** "08:30" for a time on the full minute, otherwise "08:30:15", as the countdown cards show it. */
+    public static String formatTime(TemporalAccessor time) {
+        return (time.get(ChronoField.SECOND_OF_MINUTE) == 0 ? TIME_SHORT : TIME).format(time);
     }
 
     /** The time used when only a date is given. */

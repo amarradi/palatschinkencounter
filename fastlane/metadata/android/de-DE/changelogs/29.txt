@@ -1,5 +1,6 @@
-* Neu: Countdowns einklappen – kompakt mit Titel, Zieldatum und Restzeit
+* Neu: Countdowns kompakt einklappen
 * Neu: Countdown als Bild teilen
+* Neu: Startdatum und -zeit optional
 * Neues Design der Countdowns mit Uhr-Kacheln und Häkchen am Ziel
 * Einheiten mit 0 werden weggelassen
 * Lange Titel werden vollständig angezeigt

@@ -1,7 +1,8 @@
 ## [2.2] - 2026-12-01
 
-* Neu: Countdowns lassen sich einklappen – dann zeigen sie kompakt den Titel mit Zieldatum und darunter die verbleibende Zeit, z. B. „1 Jahr 17 Tage 08:05:03“
+* Neu: Countdowns lassen sich einklappen – dann zeigen sie kompakt den Titel mit Zieldatum und darunter die verbleibende Zeit, z. B. „1 Jahr 17 Tage 08:05:03“ und den Fortschrittsbalken
 * Neu: Jeder Countdown lässt sich als Bild teilen
+* Neu: Für jeden Countdown lässt sich ein Startdatum und eine Startzeit festlegen, ab dem der Fortschrittsbalken zählt – ohne Angabe gilt heute bzw. 12:00 Uhr; der Start liegt nie in der Zukunft
 * Neues Design der Countdowns: farbig getönte Karten, Stunden, Minuten und Sekunden in Kacheln wie bei einer Uhr, ein Häkchen sobald das Ziel erreicht ist
 * Einheiten, die noch 0 sind (z. B. „0 Jahre 0 Monate“), werden weggelassen
 * Lange Titel werden vollständig angezeigt und umgebrochen statt gekürzt
