@@ -123,6 +123,17 @@ public class CountdownAlarmsTest {
     }
 
     @Test
+    public void clockChange_startsNothing() {
+        // Android moves wall-clock alarms along by itself; a network time sync must not wake the app.
+        LocalDateTime target = LocalDateTime.now().plusDays(3).withNano(0);
+        store.save(new CountdownModel(8, "Uhr gestellt", target));
+        CountdownAlarms.cancel(app, 8);
+
+        new CountdownRescheduleReceiver().onReceive(app, new Intent(Intent.ACTION_TIME_CHANGED));
+        assertNull(alarms.peekNextScheduledAlarm());
+    }
+
+    @Test
     public void appStart_asksForNotificationPermission() {
         shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS);
         try (androidx.test.core.app.ActivityScenario<MainActivity> s =

@@ -51,7 +51,7 @@ public final class CountdownAlarms {
         context.getSystemService(AlarmManager.class).cancel(pendingIntent(context, id));
     }
 
-    /** After a reboot, an update or a clock change the alarms have to be set again. */
+    /** After a reboot, an update or a time zone change the alarms have to be set again. */
     public static void rescheduleAll(Context context) {
         for (CountdownModel countdown : new CountdownStore(context).load()) {
             schedule(context, countdown);

@@ -153,10 +153,10 @@ public class CountdownFragment extends Fragment {
         updateTicker();
     }
 
-    /** Ticks only while the list is actually on screen. */
+    /** Ticks only while the list is actually on screen and has something to count. */
     private void updateTicker() {
         handler.removeCallbacks(ticker);
-        if (isResumed() && !isHidden() && adapter != null) {
+        if (isResumed() && !isHidden() && adapter != null && adapter.getItemCount() > 0) {
             ticker.run();
         }
     }
@@ -169,6 +169,7 @@ public class CountdownFragment extends Fragment {
         List<CountdownModel> countdowns = store.load();
         adapter.setItems(countdowns, store.collapsed());
         empty.setVisibility(countdowns.isEmpty() ? View.VISIBLE : View.GONE);
+        updateTicker(); // starts with the first countdown, stops after the last one is deleted
     }
 
     /** Opens the add/edit dialog; {@code existing == null} creates a new countdown. */

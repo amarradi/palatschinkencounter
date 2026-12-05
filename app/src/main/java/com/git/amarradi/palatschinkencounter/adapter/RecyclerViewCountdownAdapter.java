@@ -372,10 +372,10 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
             DateDiff diff = DateDiff.between(now, item.getTarget());
             Resources res = itemView.getResources();
             if (isCollapsed()) {
-                subtitle.setText(formatCompact(res, diff));
+                setTextIfChanged(subtitle, formatCompact(res, diff));
             } else {
-                subtitle.setText(res.getString(diff.past ? R.string.countdown_since : R.string.countdown_until,
-                        formatTarget(item)));
+                setTextIfChanged(subtitle, res.getString(
+                        diff.past ? R.string.countdown_since : R.string.countdown_until, formatTarget(item)));
             }
             setUnit(years, R.plurals.countdown_unit_years, diff.years, false);
             setUnit(months, R.plurals.countdown_unit_months, diff.months, false);
@@ -395,13 +395,16 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
             dateUnits.setVisibility(leading ? View.GONE : View.VISIBLE);
 
             double done = DateDiff.progress(item.getCreated(), item.getTarget(), now);
-            progress.setProgressCompat((int) Math.floor(done * progress.getMax()), false);
+            int value = (int) Math.floor(done * progress.getMax());
+            if (progress.getProgress() != value) {
+                progress.setProgressCompat(value, false);
+            }
             boolean reached = done >= 1;
             if (shownReached == null || shownReached != reached) {
                 shownReached = reached;
                 icon.setImageResource(reached ? R.drawable.outline_task_alt_24 : R.drawable.outline_hourglass_24);
             }
-            status.setText(reached
+            setTextIfChanged(status, reached
                     ? res.getString(R.string.countdown_reached)
                     : res.getString(R.string.countdown_progress, formatPercent(done),
                             DATE_ONLY.format(item.getCreated())));
@@ -434,10 +437,21 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
 
         private static void setUnit(View unit, @PluralsRes int label, long value, boolean twoDigits) {
             int quantity = (int) Math.min(value, Integer.MAX_VALUE);
-            ((TextView) unit.findViewById(R.id.unit_value))
-                    .setText(twoDigits ? String.format(Locale.ROOT, "%02d", value) : String.valueOf(value));
-            ((TextView) unit.findViewById(R.id.unit_label))
-                    .setText(unit.getResources().getQuantityString(label, quantity));
+            setTextIfChanged(unit.findViewById(R.id.unit_value),
+                    twoDigits ? String.format(Locale.ROOT, "%02d", value) : String.valueOf(value));
+            setTextIfChanged(unit.findViewById(R.id.unit_label),
+                    unit.getResources().getQuantityString(label, quantity));
+        }
+
+        /**
+         * The cards are updated every second, but mostly only the seconds change. Setting the
+         * same text again would still lay out and redraw the whole list, so unchanged text is
+         * left alone.
+         */
+        static void setTextIfChanged(TextView view, String text) {
+            if (!text.contentEquals(view.getText())) {
+                view.setText(text);
+            }
         }
     }
 }
