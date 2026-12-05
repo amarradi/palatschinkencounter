@@ -1,3 +1,8 @@
+## [Unreleased]
+
+* Neu: Für jeden Countdown lässt sich ein Startdatum und eine Startzeit festlegen, ab dem der Fortschrittsbalken zählt – ohne Angabe gilt heute bzw. 12:00 Uhr; der Start liegt nie in der Zukunft
+* Eingeklappte Countdowns zeigen jetzt auch den Fortschrittsbalken
+
 ## [2.2.2] - 2026-12-02
 
 * Technische Anpassung, damit die App auf F-Droid gebaut werden kann

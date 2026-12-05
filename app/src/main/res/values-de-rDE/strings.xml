@@ -156,6 +156,13 @@
     <string name="countdown_pick_date">Datum wählen</string>
     <string name="countdown_pick_time">Uhrzeit wählen</string>
     <string name="countdown_set_time">Uhrzeit festlegen (sonst 12:00 Uhr)</string>
+    <string name="countdown_set_start">Start festlegen (sonst heute 12:00 Uhr)</string>
+    <string name="countdown_start_date_hint">Startdatum</string>
+    <string name="countdown_start_time_hint">Startzeit</string>
+    <string name="countdown_pick_start_date">Startdatum wählen</string>
+    <string name="countdown_pick_start_time">Startzeit wählen</string>
+    <string name="countdown_start_after_target">Der Start muss vor dem Ziel liegen</string>
+    <string name="countdown_start_in_future">Der Start darf nicht in der Zukunft liegen</string>
     <string name="countdown_color">Farbe</string>
     <string name="countdown_channel_name">Countdowns</string>
     <string name="countdown_notifications_off">Benachrichtigungen sind aus – du erfährst nicht, wenn ein Countdown abläuft.</string>

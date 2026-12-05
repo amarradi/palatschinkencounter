@@ -37,6 +37,8 @@ import com.git.amarradi.palatschinkencounter.adapter.RecyclerViewCountdownAdapte
 import com.git.amarradi.palatschinkencounter.models.CountdownModel;
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.color.MaterialColors;
+import com.google.android.material.datepicker.CalendarConstraints;
+import com.google.android.material.datepicker.DateValidatorPointBackward;
 import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
@@ -180,6 +182,12 @@ public class CountdownFragment extends Fragment {
         TextInputEditText etDate = form.findViewById(R.id.et_date);
         TextInputEditText etTime = form.findViewById(R.id.et_time);
         MaterialCheckBox cbTime = form.findViewById(R.id.cb_time);
+        MaterialCheckBox cbStart = form.findViewById(R.id.cb_start);
+        View startFields = form.findViewById(R.id.start_fields);
+        TextInputLayout tilStartDate = form.findViewById(R.id.til_start_date);
+        TextInputLayout tilStartTime = form.findViewById(R.id.til_start_time);
+        TextInputEditText etStartDate = form.findViewById(R.id.et_start_date);
+        TextInputEditText etStartTime = form.findViewById(R.id.et_start_time);
 
         if (existing != null) {
             etTitle.setText(existing.getTitle());
@@ -196,6 +204,25 @@ public class CountdownFragment extends Fragment {
             tilTime.setError(null);
             if (checked) {
                 etTime.requestFocus();
+            }
+        });
+
+        // The start is where the progress bar begins and never lies in the future. Without the
+        // check mark it is today at noon; an empty start date also means today and an empty start
+        // time noon – but not later than now.
+        tilStartDate.setPlaceholderText(DateInput.DATE.format(now()));
+        if (existing != null) {
+            etStartDate.setText(DateInput.DATE.format(existing.getCreated()));
+            etStartTime.setText(DateInput.formatTime(existing.getCreated()));
+        }
+        cbStart.setChecked(existing != null);
+        startFields.setVisibility(cbStart.isChecked() ? View.VISIBLE : View.GONE);
+        cbStart.setOnCheckedChangeListener((b, checked) -> {
+            startFields.setVisibility(checked ? View.VISIBLE : View.GONE);
+            tilStartDate.setError(null);
+            tilStartTime.setError(null);
+            if (checked) {
+                etStartDate.requestFocus();
             }
         });
 
@@ -217,8 +244,10 @@ public class CountdownFragment extends Fragment {
         }
         updateSwatches(swatches, color[0]);
 
-        tilDate.setEndIconOnClickListener(v -> pickDate(etDate));
+        tilDate.setEndIconOnClickListener(v -> pickDate(etDate, false));
         tilTime.setEndIconOnClickListener(v -> pickTime(etTime));
+        tilStartDate.setEndIconOnClickListener(v -> pickDate(etStartDate, true));
+        tilStartTime.setEndIconOnClickListener(v -> pickTime(etStartTime));
 
         MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(existing == null ? R.string.countdown_new : R.string.countdown_edit)
@@ -240,17 +269,49 @@ public class CountdownFragment extends Fragment {
             tilTitle.setError(title.isEmpty() ? getString(R.string.countdown_title_missing) : null);
             tilDate.setError(date == null ? getString(R.string.countdown_date_invalid) : null);
             tilTime.setError(time == null ? getString(R.string.countdown_time_invalid) : null);
-            if (title.isEmpty() || date == null || time == null) {
+            boolean startSet = cbStart.isChecked();
+            LocalDate startDate = startSet ? parseDateOrToday(etStartDate.getText()) : now().toLocalDate();
+            LocalTime startTime = startSet ? DateInput.parseTime(etStartTime.getText()) : DateInput.DEFAULT_TIME;
+            tilStartDate.setError(startDate == null ? getString(R.string.countdown_date_invalid) : null);
+            tilStartTime.setError(startTime == null ? getString(R.string.countdown_time_invalid) : null);
+            if (title.isEmpty() || date == null || time == null || startDate == null || startTime == null) {
+                return;
+            }
+            LocalDateTime target = LocalDateTime.of(date, time);
+            LocalDateTime created = LocalDateTime.of(startDate, startTime);
+            LocalDateTime now = now();
+            if (created.isAfter(now)) {
+                boolean timeGiven = startSet && etStartTime.getText() != null
+                        && !etStartTime.getText().toString().trim().isEmpty();
+                if (startDate.isAfter(now.toLocalDate())) {
+                    tilStartDate.setError(getString(R.string.countdown_start_in_future));
+                    return;
+                } else if (timeGiven) {
+                    tilStartTime.setError(getString(R.string.countdown_start_in_future));
+                    return;
+                }
+                created = now; // noon by default, but before noon that is still to come
+            }
+            // Only a start the user gave must lie before the target; the default one may not.
+            if (startSet && !created.isBefore(target)) {
+                tilStartDate.setError(getString(R.string.countdown_start_after_target));
                 return;
             }
             long id = existing != null ? existing.getId() : store.newId();
-            LocalDateTime created = existing != null ? existing.getCreated() : now();
-            LocalDateTime target = LocalDateTime.of(date, time);
             store.save(new CountdownModel(id, title, target, created, timeSet, color[0]));
             reload();
             dialog.dismiss();
         });
         return dialog;
+    }
+
+    /** An empty date means today; returns null only for invalid input. */
+    @Nullable
+    private static LocalDate parseDateOrToday(@Nullable CharSequence text) {
+        if (text == null || text.toString().trim().isEmpty()) {
+            return now().toLocalDate();
+        }
+        return DateInput.parseDate(text);
     }
 
     /** Draws each color as a dot; the chosen one gets a ring around it. */
@@ -372,14 +433,23 @@ public class CountdownFragment extends Fragment {
                 .show();
     }
 
-    private void pickDate(TextInputEditText field) {
+    /** {@code untilToday}: only today and earlier days can be picked, as for the start. */
+    private void pickDate(TextInputEditText field, boolean untilToday) {
+        LocalDate today = now().toLocalDate();
         LocalDate current = DateInput.parseDate(field.getText());
-        if (current == null) {
-            current = now().toLocalDate();
+        if (current == null || (untilToday && current.isAfter(today))) {
+            current = today;
         }
-        MaterialDatePicker<Long> picker = MaterialDatePicker.Builder.datePicker()
-                .setSelection(current.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
-                .build();
+        MaterialDatePicker.Builder<Long> builder = MaterialDatePicker.Builder.datePicker()
+                .setSelection(current.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli());
+        if (untilToday) {
+            long todayMillis = today.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli();
+            builder.setCalendarConstraints(new CalendarConstraints.Builder()
+                    .setEnd(todayMillis)
+                    .setValidator(DateValidatorPointBackward.before(todayMillis))
+                    .build());
+        }
+        MaterialDatePicker<Long> picker = builder.build();
         picker.addOnPositiveButtonClickListener(selection -> field.setText(DateInput.DATE.format(
                 Instant.ofEpochMilli(selection).atZone(ZoneOffset.UTC).toLocalDate())));
         picker.show(getChildFragmentManager(), "countdown_date");

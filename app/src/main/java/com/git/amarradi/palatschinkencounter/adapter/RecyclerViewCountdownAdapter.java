@@ -181,11 +181,11 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
         View bar = new View(context);
         bar.setBackground(new ProgressBarDrawable(progress.getTrackColor(), progress.getIndicatorColor()[0],
                 (float) progress.getProgress() / progress.getMax()));
-        ViewGroup details = (ViewGroup) progress.getParent();
+        ViewGroup parent = (ViewGroup) progress.getParent();
         LinearLayout.LayoutParams barParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, progress.getTrackThickness());
         barParams.topMargin = ((ViewGroup.MarginLayoutParams) progress.getLayoutParams()).topMargin;
-        details.addView(bar, details.indexOfChild(progress), barParams);
+        parent.addView(bar, parent.indexOfChild(progress), barParams);
         progress.setVisibility(View.GONE);
         frame.addView(card);
 
@@ -323,10 +323,15 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
 
         /**
          * Collapsed, the card shows the title with the target date after it, and the
-         * remaining time below. Expanded, it shows all units and the progress.
+         * remaining time below and the progress bar under it. Expanded, it shows all units, the
+         * progress bar and the progress in words.
          */
         void setCollapsed(boolean collapsed) {
             details.setVisibility(collapsed ? View.GONE : View.VISIBLE);
+            status.setVisibility(collapsed ? View.GONE : View.VISIBLE);
+            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) progress.getLayoutParams();
+            params.topMargin = Math.round((collapsed ? 12 : 20) * itemView.getResources().getDisplayMetrics().density);
+            progress.setLayoutParams(params);
             expand.setRotation(collapsed ? 180 : 0);
             expand.setContentDescription(itemView.getResources().getString(
                     collapsed ? R.string.countdown_expand : R.string.countdown_collapse));

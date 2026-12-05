@@ -74,6 +74,10 @@ public class CountdownFragmentTest {
         CountdownFragment.shareExecutor = java.util.concurrent.Executors.newSingleThreadExecutor();
     }
 
+    private static void setNow(LocalDateTime now) {
+        CountdownFragment.clock = Clock.fixed(now.toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
+    }
+
     private static String unit(View card, int unitId, int textId) {
         return ((TextView) card.findViewById(unitId).findViewById(textId)).getText().toString();
     }
@@ -131,6 +135,10 @@ public class CountdownFragmentTest {
 
                 card.findViewById(R.id.countdown_expand).performClick();
                 assertEquals(View.GONE, card.findViewById(R.id.countdown_details).getVisibility());
+                assertEquals("The progress bar stays when collapsed", View.VISIBLE,
+                        card.findViewById(R.id.countdown_progress).getVisibility());
+                assertEquals("Only the bar, not the progress in words", View.GONE,
+                        card.findViewById(R.id.countdown_status).getVisibility());
                 // The target date follows the title, kept in one piece by non-breaking spaces.
                 assertEquals("Retirement\u200201.01.2028,\u00A023:59:59",
                         ((TextView) card.findViewById(R.id.countdown_title)).getText().toString());
@@ -147,6 +155,7 @@ public class CountdownFragmentTest {
 
                 card.findViewById(R.id.countdown_expand).performClick();
                 assertEquals(View.VISIBLE, card.findViewById(R.id.countdown_details).getVisibility());
+                assertEquals(View.VISIBLE, card.findViewById(R.id.countdown_status).getVisibility());
                 assertEquals(a.getString(R.string.countdown_until, "01.01.2028, 23:59:59"),
                         ((TextView) card.findViewById(R.id.countdown_subtitle)).getText().toString());
                 assertEquals("Expanded, the title stands alone", "Retirement",
@@ -349,6 +358,119 @@ public class CountdownFragmentTest {
                 assertEquals("Unchecking drops the time",
                         LocalDateTime.of(2050, 1, 1, 12, 0), store.load().get(0).getTarget());
                 assertFalse(store.load().get(0).isTimeSet());
+            });
+        }
+    }
+
+    @Test
+    public void editor_startIsOptional_defaultsToTodayAtNoon() {
+        setNow(LocalDateTime.of(2026, 11, 29, 15, 30));
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                AlertDialog dialog = fragment(a).showEditor(null);
+                CheckBox cb = dialog.findViewById(R.id.cb_start);
+                assertFalse("New countdowns start without a start", cb.isChecked());
+                assertEquals(View.GONE, dialog.findViewById(R.id.start_fields).getVisibility());
+                ((TextInputEditText) dialog.findViewById(R.id.et_title)).setText("Zug");
+                ((TextInputEditText) dialog.findViewById(R.id.et_date)).setText("1.1.2050");
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                assertEquals("Without a start: today at noon",
+                        LocalDateTime.of(2026, 11, 29, 12, 0), store.load().get(0).getCreated());
+            });
+        }
+    }
+
+    @Test
+    public void editor_defaultStart_beforeNoon_isNow() {
+        setNow(LocalDateTime.of(2026, 11, 29, 9, 45));
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                AlertDialog dialog = fragment(a).showEditor(null);
+                ((TextInputEditText) dialog.findViewById(R.id.et_title)).setText("Zug");
+                ((TextInputEditText) dialog.findViewById(R.id.et_date)).setText("1.1.2050");
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                assertEquals("Noon is still to come: the start is now",
+                        LocalDateTime.of(2026, 11, 29, 9, 45), store.load().get(0).getCreated());
+            });
+        }
+    }
+
+    @Test
+    public void editor_startMustNotBeInTheFuture() {
+        setNow(LocalDateTime.of(2026, 11, 29, 9, 45));
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                AlertDialog dialog = fragment(a).showEditor(null);
+                ((CheckBox) dialog.findViewById(R.id.cb_start)).setChecked(true);
+                ((TextInputEditText) dialog.findViewById(R.id.et_title)).setText("Zug");
+                ((TextInputEditText) dialog.findViewById(R.id.et_date)).setText("1.1.2050");
+                TextInputLayout tilStartDate = dialog.findViewById(R.id.til_start_date);
+                TextInputLayout tilStartTime = dialog.findViewById(R.id.til_start_time);
+                String error = a.getString(R.string.countdown_start_in_future);
+
+                ((TextInputEditText) dialog.findViewById(R.id.et_start_date)).setText("30.11.2026");
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                assertEquals(error, tilStartDate.getError().toString());
+
+                ((TextInputEditText) dialog.findViewById(R.id.et_start_date)).setText("");
+                ((TextInputEditText) dialog.findViewById(R.id.et_start_time)).setText("9:46");
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                assertEquals(error, tilStartTime.getError().toString());
+                assertTrue(dialog.isShowing());
+                assertTrue(store.load().isEmpty());
+
+                ((TextInputEditText) dialog.findViewById(R.id.et_start_time)).setText("9:45");
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                assertEquals("Exactly now is allowed",
+                        LocalDateTime.of(2026, 11, 29, 9, 45), store.load().get(0).getCreated());
+            });
+        }
+    }
+
+    @Test
+    public void editor_startDateAndTime_eachOptional() {
+        setNow(LocalDateTime.of(2026, 11, 29, 15, 30));
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                AlertDialog dialog = fragment(a).showEditor(null);
+                CheckBox cb = dialog.findViewById(R.id.cb_start);
+                cb.setChecked(true);
+                assertEquals(View.VISIBLE, dialog.findViewById(R.id.start_fields).getVisibility());
+                ((TextInputEditText) dialog.findViewById(R.id.et_title)).setText("Rente");
+                ((TextInputEditText) dialog.findViewById(R.id.et_date)).setText("1.1.2050");
+                ((TextInputEditText) dialog.findViewById(R.id.et_start_date)).setText("1.9.2000");
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                CountdownModel saved = store.load().get(0);
+                assertEquals("Start date without time: noon",
+                        LocalDateTime.of(2000, 9, 1, 12, 0), saved.getCreated());
+
+                AlertDialog edit = fragment(a).showEditor(saved);
+                assertTrue("A countdown being edited shows its start", ((CheckBox) edit.findViewById(R.id.cb_start)).isChecked());
+                assertEquals("01.09.2000",
+                        ((TextInputEditText) edit.findViewById(R.id.et_start_date)).getText().toString());
+                ((TextInputEditText) edit.findViewById(R.id.et_start_date)).setText("");
+                ((TextInputEditText) edit.findViewById(R.id.et_start_time)).setText("7:15");
+                edit.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                assertEquals("Start time without date: today",
+                        LocalDateTime.of(2026, 11, 29, 7, 15), store.load().get(0).getCreated());
+            });
+        }
+    }
+
+    @Test
+    public void editor_startMustBeBeforeTarget() {
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                AlertDialog dialog = fragment(a).showEditor(null);
+                ((CheckBox) dialog.findViewById(R.id.cb_start)).setChecked(true);
+                ((TextInputEditText) dialog.findViewById(R.id.et_title)).setText("Zurück");
+                ((TextInputEditText) dialog.findViewById(R.id.et_date)).setText("1.1.2020");
+                ((TextInputEditText) dialog.findViewById(R.id.et_start_date)).setText("1.1.2021");
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                assertTrue(dialog.isShowing());
+                assertEquals(a.getString(R.string.countdown_start_after_target),
+                        ((TextInputLayout) dialog.findViewById(R.id.til_start_date)).getError().toString());
+                assertTrue(store.load().isEmpty());
             });
         }
     }

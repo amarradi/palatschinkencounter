@@ -173,6 +173,13 @@
     <string name="countdown_pick_date">Pick date</string>
     <string name="countdown_pick_time">Pick time</string>
     <string name="countdown_set_time">Set time (otherwise 12:00 noon)</string>
+    <string name="countdown_set_start">Set start (otherwise today, 12:00 noon)</string>
+    <string name="countdown_start_date_hint">Start date</string>
+    <string name="countdown_start_time_hint">Start time</string>
+    <string name="countdown_pick_start_date">Pick start date</string>
+    <string name="countdown_pick_start_time">Pick start time</string>
+    <string name="countdown_start_after_target">The start must be before the target</string>
+    <string name="countdown_start_in_future">The start cannot be in the future</string>
     <string name="countdown_color">Color</string>
     <string name="countdown_channel_name">Countdowns</string>
     <string name="countdown_notifications_off">Notifications are off – you won\'t be told when a countdown is reached.</string>
