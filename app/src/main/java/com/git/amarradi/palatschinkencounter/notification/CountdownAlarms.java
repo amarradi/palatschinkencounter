@@ -8,7 +8,9 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
+import android.provider.Settings;
 
 import androidx.annotation.VisibleForTesting;
 import androidx.core.app.NotificationChannelCompat;
@@ -49,8 +51,8 @@ public final class CountdownAlarms {
             alarms.cancel(intent);
             return;
         }
-        // Exact when the user allows it, otherwise Android may deliver it a few minutes late.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()) {
+        // Exact when the user allows it, otherwise Android may deliver it late.
+        if (exactAlarmsAllowed(context)) {
             alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent);
         } else {
             alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent);
@@ -88,6 +90,26 @@ public final class CountdownAlarms {
     @VisibleForTesting
     static int requestCode(long id) {
         return Long.hashCode(id);
+    }
+
+    /**
+     * Exact alarms need "Alarms and reminders" from Android 12 on, which Android 13+ does not grant
+     * by itself; without it Android may deliver a notification late, by up to an hour for a
+     * distant target.
+     */
+    public static boolean exactAlarmsAllowed(Context context) {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+                || context.getSystemService(AlarmManager.class).canScheduleExactAlarms();
+    }
+
+    /**
+     * The settings page where the user allows exact alarms for this app. Only needed when
+     * {@link #exactAlarmsAllowed} is false, which happens from Android 12 on only.
+     */
+    @SuppressLint("InlinedApi")
+    public static Intent exactAlarmSettings(Context context) {
+        return new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                Uri.parse("package:" + context.getPackageName()));
     }
 
     /** Android 13+ needs the runtime permission; on every version the user can switch them off. */

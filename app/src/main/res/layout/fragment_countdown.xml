@@ -33,6 +33,7 @@
                 android:paddingEnd="8dp">
 
                 <TextView
+                    android:id="@+id/notification_hint_text"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"

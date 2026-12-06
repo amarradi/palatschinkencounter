@@ -1,0 +1,4 @@
+* Benachrichtigungen kommen pünktlich: Hinweis, wenn „Wecker und Erinnerungen“ nicht erlaubt ist
+* Fehlermeldungen im Countdown-Dialog verschwinden beim Bearbeiten
+* Changelog auch auf Englisch
+* Deutsch auch in Österreich und der Schweiz
