@@ -201,6 +201,80 @@ public class CountdownAlarmsTest {
     }
 
     @Test
+    public void withoutExactAlarms_hintLeadsToTheSetting_whileACountdownIsAhead() {
+        ShadowAlarmManager.setCanScheduleExactAlarms(false);
+        app.getSharedPreferences(AppPreferences.NAME, MODE_PRIVATE).edit()
+                .putString(MainActivity.MAIN_MODE, MainActivity.MODE_COUNTDOWN).commit();
+        store.save(new CountdownModel(1, "Vorbei", LocalDateTime.of(2000, 1, 1, 0, 0)));
+        try (androidx.test.core.app.ActivityScenario<MainActivity> s =
+                     androidx.test.core.app.ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> assertEquals("Nothing ahead, no alarm, no hint",
+                    android.view.View.GONE, a.findViewById(R.id.notification_hint).getVisibility()));
+        }
+
+        store.save(new CountdownModel(2, "Urlaub", LocalDateTime.now().plusDays(3).withNano(0)));
+        try (androidx.test.core.app.ActivityScenario<MainActivity> s =
+                     androidx.test.core.app.ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                assertEquals(android.view.View.VISIBLE, a.findViewById(R.id.notification_hint).getVisibility());
+                assertEquals(a.getString(R.string.countdown_exact_alarms_off),
+                        ((android.widget.TextView) a.findViewById(R.id.notification_hint_text)).getText().toString());
+                a.findViewById(R.id.notification_allow).performClick();
+                Intent settings = shadowOf(a).getNextStartedActivity();
+                assertEquals(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, settings.getAction());
+                assertEquals("package:" + a.getPackageName(), settings.getDataString());
+            });
+
+            ShadowAlarmManager.setCanScheduleExactAlarms(true);
+            s.moveToState(androidx.lifecycle.Lifecycle.State.STARTED);
+            s.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED);
+            s.onActivity(a -> assertEquals("Hidden again once exact alarms are allowed",
+                    android.view.View.GONE, a.findViewById(R.id.notification_hint).getVisibility()));
+        }
+    }
+
+    @Test
+    public void withoutNotifications_thatHintComesFirst() {
+        ShadowAlarmManager.setCanScheduleExactAlarms(false);
+        shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        app.getSharedPreferences(AppPreferences.NAME, MODE_PRIVATE).edit()
+                .putString(MainActivity.MAIN_MODE, MainActivity.MODE_COUNTDOWN).commit();
+        store.save(new CountdownModel(2, "Urlaub", LocalDateTime.now().plusDays(3).withNano(0)));
+        try (androidx.test.core.app.ActivityScenario<MainActivity> s =
+                     androidx.test.core.app.ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> assertEquals(a.getString(R.string.countdown_notifications_off),
+                    ((android.widget.TextView) a.findViewById(R.id.notification_hint_text)).getText().toString()));
+        }
+    }
+
+    @Test
+    public void allowingExactAlarms_setsTheAlarmsAgain() {
+        ShadowAlarmManager.setCanScheduleExactAlarms(false);
+        assertFalse(CountdownAlarms.exactAlarmsAllowed(app));
+        LocalDateTime target = LocalDateTime.now().plusDays(3).withNano(0);
+        store.save(new CountdownModel(6, "Urlaub", target));
+        CountdownAlarms.cancel(app, 6);
+
+        ShadowAlarmManager.setCanScheduleExactAlarms(true);
+        assertTrue(CountdownAlarms.exactAlarmsAllowed(app));
+        new CountdownRescheduleReceiver().onReceive(app,
+                new Intent(AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED));
+        assertEquals(1, alarms.getScheduledAlarms().size());
+        assertEquals(millis(target), alarms.peekNextScheduledAlarm().getTriggerAtMs());
+    }
+
+    @Test
+    public void appStart_setsAlarmsAgain_thatAndroidDeletedWhenExactAlarmsWereTakenAway() {
+        LocalDateTime target = LocalDateTime.now().plusDays(3).withNano(0);
+        store.save(new CountdownModel(6, "Urlaub", target));
+        CountdownAlarms.cancel(app, 6);
+        try (androidx.test.core.app.ActivityScenario<MainActivity> s =
+                     androidx.test.core.app.ActivityScenario.launch(MainActivity.class)) {
+            assertEquals(millis(target), alarms.peekNextScheduledAlarm().getTriggerAtMs());
+        }
+    }
+
+    @Test
     public void notificationIntent_opensCountdowns() {
         app.getSharedPreferences(AppPreferences.NAME, MODE_PRIVATE).edit()
                 .putString(MainActivity.MAIN_MODE, MainActivity.MODE_PANCAKES).commit();

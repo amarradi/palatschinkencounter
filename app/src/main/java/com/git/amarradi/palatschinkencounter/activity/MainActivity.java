@@ -51,6 +51,7 @@ import com.git.amarradi.palatschinkencounter.data.PancakeCounter;
 import com.git.amarradi.palatschinkencounter.data.PancakeCounterStore;
 import com.git.amarradi.palatschinkencounter.dialog.WipeDataDialog;
 import com.git.amarradi.palatschinkencounter.fragment.CountdownFragment;
+import com.git.amarradi.palatschinkencounter.notification.CountdownAlarms;
 import com.git.amarradi.palatschinkencounter.util.StatusBarBackground;
 import com.git.amarradi.palatschinkencounter.util.SystemBarInsets;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -145,6 +146,9 @@ public class MainActivity extends AppCompatActivity implements WipeDataDialog.Wi
         setupNavigation();
         if (savedInstanceState == null) {
             askForNotifications();
+            // Taking "Alarms and reminders" away stops the app and deletes its exact alarms, with
+            // no broadcast to set them again; so they are set again whenever the app starts.
+            CountdownAlarms.rescheduleAll(this);
         }
     }
 

@@ -1,44 +1,51 @@
+## [Unreleased]
+
+* Countdown notifications come on time: a hint above the list shows while "Alarms and reminders" is not allowed – one tap opens the setting
+* An error in the countdown dialog disappears as soon as the field is edited
+* The changelog is now available in English too
+* The app is now in German in every German-speaking country, e.g. also in Austria and Switzerland
+
 ## [2.3] - 2026-12-06
 
-* Neu: Für jeden Countdown lässt sich ein Startdatum und eine Startzeit festlegen, ab dem der Fortschrittsbalken zählt – ohne Angabe gilt heute bzw. 12:00 Uhr; der Start liegt nie in der Zukunft
-* Eingeklappte Countdowns zeigen jetzt auch den Fortschrittsbalken
-* Die geöffnete Countdown-Liste braucht deutlich weniger Akku
-* Auch die gezählten Palatschinken werden jetzt in der Datenbank gespeichert; der bisherige Stand wird beim ersten Start automatisch übernommen
+* New: each countdown can have a start date and start time from which the progress bar counts – without one it is today at 12:00 noon; the start never lies in the future
+* Collapsed countdowns now show the progress bar too
+* The open countdown list uses much less battery
+* The counted pancakes are now kept in the database as well; the current count is carried over automatically on the first start
 
 ## [2.2.2] - 2026-12-02
 
-* Technische Anpassung, damit die App auf F-Droid gebaut werden kann
+* Technical change so that F-Droid can build the app
 
 ## [2.2.1] - 2026-12-01
 
-* Das Rezept heißt jetzt „Familienrezept“
-* Mit mehr Portionen stimmt jetzt auch der Text: „3 Portionen“, „3 Prisen Salz“
-* Die Zahl der Palatschinken in der Zubereitung wächst mit den Portionen mit (5–6 pro Portion)
-* Beim Bearbeiten eines Countdowns steht die Uhrzeit ohne Sekunden da, z. B. „19:00“
-* Im englischen Rezept steht „grams“ statt „Gramm“
+* The recipe is now called "Family recipe"
+* With more portions the text is right too: "3 portions", "3 pinches of salt"
+* The number of pancakes in the preparation grows with the portions (5–6 per portion)
+* When editing a countdown, the time is shown without seconds, e.g. "19:00"
+* The English recipe says "grams" instead of "Gramm"
 
 ## [2.2] - 2026-12-01
 
-* Neu: Countdowns lassen sich einklappen – dann zeigen sie kompakt den Titel mit Zieldatum und darunter die verbleibende Zeit, z. B. „1 Jahr 17 Tage 08:05:03“
-* Neu: Jeder Countdown lässt sich als Bild teilen
-* Neues Design der Countdowns: farbig getönte Karten, Stunden, Minuten und Sekunden in Kacheln wie bei einer Uhr, ein Häkchen sobald das Ziel erreicht ist
-* Einheiten, die noch 0 sind (z. B. „0 Jahre 0 Monate“), werden weggelassen
-* Lange Titel werden vollständig angezeigt und umgebrochen statt gekürzt
-* Über den Countdowns steht jetzt „Countdown“
-* Ein kleines ⓘ über den Countdowns erklärt, wie sie funktionieren
-* Navigation und Einstellungen sind in ein Seitenmenü umgezogen, das Design ist noch einheitlicher
-* Der Changelog und die Seite „Über die App“ sind übersichtlicher gestaltet
-* Auf der Seite „Über die App“ steht bei den Countdowns ein Gedanke zu Psalm 90,12
-* Unter Android 15 und neuer ist das Seitenmenü oben nicht mehr abgeschnitten
-* Countdowns werden jetzt in einer Datenbank gespeichert; vorhandene Countdowns werden beim ersten Start automatisch übernommen
+* New: countdowns can be collapsed – then they compactly show the title with the target date and the remaining time below, e.g. "1 year 17 days 08:05:03"
+* New: every countdown can be shared as a picture
+* New countdown design: tinted cards, hours, minutes and seconds in tiles like a clock, a check mark once the target is reached
+* Units that are still 0 (e.g. "0 years 0 months") are left out
+* Long titles are shown in full and wrapped instead of cut off
+* The countdowns now have the heading "Countdown"
+* A small ⓘ above the countdowns explains how they work
+* Navigation and settings moved into a side menu, and the design is more consistent
+* The changelog and the "About the app" page have a clearer layout
+* The "About the app" page has a thought on Psalm 90:12 next to the countdowns
+* On Android 15 and newer the side menu is no longer cut off at the top
+* Countdowns are now kept in a database; existing countdowns are carried over automatically on the first start
 
 ## [2.1] - 2026-11-30
 
-* Neu: Countdowns – auf der Startseite kann jetzt zwischen Palatschinken zählen und Countdowns umgeschaltet werden
-* Countdowns mit eigenem Titel anlegen, z. B. „Sommerurlaub 15.07.2027“; Datum und Uhrzeit lassen sich frei eintippen oder auswählen
-* Die Uhrzeit ist optional – ohne Haken bei „Uhrzeit festlegen“ läuft der Countdown bis 12:00 Uhr mittags
-* Jeder Countdown kann eine eigene Farbe bekommen (Rahmen, Hintergrund und Fortschrittsbalken)
-* Die verbleibende Zeit läuft live in Jahren, Monaten, Wochen, Tagen, Stunden, Minuten und Sekunden
-* Ein Fortschrittsbalken zeigt, wie viel der Zeit bis zum Ziel schon geschafft ist
-* Eine Benachrichtigung meldet, sobald ein Countdown sein Ziel erreicht – auch nach einem Neustart des Handys
-* Countdowns können bearbeitet und gelöscht werden (Löschen lässt sich rückgängig machen)
+* New: countdowns – the start screen can now switch between counting pancakes and countdowns
+* Create countdowns with your own title, e.g. "Summer holiday 15.07.2027"; date and time can be typed freely or picked
+* The time is optional – without the check mark at "Set time" the countdown runs until 12:00 noon
+* Each countdown can have its own colour (border, background and progress bar)
+* The remaining time runs live in years, months, weeks, days, hours, minutes and seconds
+* A progress bar shows how much of the time until the target has already passed
+* A notification tells you as soon as a countdown reaches its target – also after the phone restarts
+* Countdowns can be edited and deleted (deleting can be undone)

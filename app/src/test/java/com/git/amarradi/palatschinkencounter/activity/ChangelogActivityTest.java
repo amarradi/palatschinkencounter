@@ -31,19 +31,48 @@ public class ChangelogActivityTest {
             s.onActivity(a -> {
                 ViewGroup releases = a.findViewById(R.id.changelog_releases);
                 assertTrue(releases.getChildCount() >= 1);
+                // Changes since the last release come first, without a date.
                 View latest = releases.getChildAt(0);
-                assertEquals("Version " + BuildConfig.VERSION_NAME,
+                assertEquals("Version Unreleased",
                         ((TextView) latest.findViewById(R.id.release_version)).getText().toString());
                 assertEquals(View.VISIBLE, latest.findViewById(R.id.release_latest).getVisibility());
-                assertEquals("06.12.2026", ((TextView) latest.findViewById(R.id.release_date)).getText().toString());
+                assertEquals("", ((TextView) latest.findViewById(R.id.release_date)).getText().toString());
                 ViewGroup entries = latest.findViewById(R.id.release_entries);
                 assertEquals(4, entries.getChildCount());
-                assertEquals("The older releases follow", 5, releases.getChildCount());
-                assertEquals(View.GONE, releases.getChildAt(1).findViewById(R.id.release_latest).getVisibility());
+                View released = releases.getChildAt(1);
+                assertEquals("Version " + BuildConfig.VERSION_NAME,
+                        ((TextView) released.findViewById(R.id.release_version)).getText().toString());
+                assertEquals("06.12.2026", ((TextView) released.findViewById(R.id.release_date)).getText().toString());
+                assertEquals(View.GONE, released.findViewById(R.id.release_latest).getVisibility());
+                assertEquals("The older releases follow", 6, releases.getChildCount());
                 String first = ((TextView) entries.getChildAt(0).findViewById(R.id.entry_text)).getText().toString();
                 assertFalse("No Markdown markers", first.startsWith("*"));
             });
         }
+    }
+
+    @Test
+    public void isInEnglish_byDefault() {
+        try (ActivityScenario<ChangelogActivity> s = ActivityScenario.launch(ChangelogActivity.class)) {
+            s.onActivity(a -> assertEquals("Technical change so that F-Droid can build the app", entry(a, 2, 0)));
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "de-rAT")
+    public void isInGerman_inEveryGermanSpeakingCountry() {
+        try (ActivityScenario<ChangelogActivity> s = ActivityScenario.launch(ChangelogActivity.class)) {
+            s.onActivity(a -> {
+                assertEquals("Technische Anpassung, damit die App auf F-Droid gebaut werden kann", entry(a, 2, 0));
+                assertEquals("The app's texts too", "Erlauben", a.getString(R.string.countdown_notifications_allow));
+            });
+        }
+    }
+
+    private static String entry(ChangelogActivity a, int release, int index) {
+        ViewGroup entries = ((ViewGroup) a.findViewById(R.id.changelog_releases)).getChildAt(release)
+                .findViewById(R.id.release_entries);
+        return ((TextView) entries.getChildAt(index).findViewById(R.id.entry_text)).getText().toString();
     }
 
     @Test

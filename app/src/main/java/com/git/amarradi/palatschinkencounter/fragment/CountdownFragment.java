@@ -14,11 +14,14 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -112,6 +115,9 @@ public class CountdownFragment extends Fragment {
     private RecyclerViewCountdownAdapter adapter;
     private View empty;
     private View notificationHint;
+    private TextView notificationHintText;
+    /** At least one countdown is still ahead, so an alarm is waiting for it. */
+    private boolean anyUpcoming;
     private View root;
 
     public CountdownFragment() {
@@ -125,7 +131,8 @@ public class CountdownFragment extends Fragment {
         root = view;
         empty = view.findViewById(R.id.countdown_empty);
         notificationHint = view.findViewById(R.id.notification_hint);
-        view.findViewById(R.id.notification_allow).setOnClickListener(v -> allowNotifications());
+        notificationHintText = view.findViewById(R.id.notification_hint_text);
+        view.findViewById(R.id.notification_allow).setOnClickListener(v -> onHintAction());
         RecyclerView list = view.findViewById(R.id.rv_countdowns);
         adapter = new RecyclerViewCountdownAdapter(CountdownFragment::now, this::showEditor, this::share,
                 store::setCollapsed);
@@ -175,6 +182,12 @@ public class CountdownFragment extends Fragment {
         List<CountdownModel> countdowns = store.load();
         adapter.setItems(countdowns, store.collapsed());
         empty.setVisibility(countdowns.isEmpty() ? View.VISIBLE : View.GONE);
+        LocalDateTime now = now();
+        anyUpcoming = false;
+        for (CountdownModel c : countdowns) {
+            anyUpcoming |= c.getTarget().isAfter(now);
+        }
+        updateNotificationHint();
         updateTicker(); // starts with the first countdown, stops after the last one is deleted
     }
 
@@ -251,6 +264,13 @@ public class CountdownFragment extends Fragment {
         }
         updateSwatches(swatches, color[0]);
 
+        // An error only describes the input it was shown for: it goes once the field is edited.
+        clearErrorOnEdit(tilTitle, etTitle);
+        clearErrorOnEdit(tilDate, etDate);
+        clearErrorOnEdit(tilTime, etTime);
+        clearErrorOnEdit(tilStartDate, etStartDate);
+        clearErrorOnEdit(tilStartTime, etStartTime);
+
         tilDate.setEndIconOnClickListener(v -> pickDate(etDate, false));
         tilTime.setEndIconOnClickListener(v -> pickTime(etTime));
         tilStartDate.setEndIconOnClickListener(v -> pickDate(etStartDate, true));
@@ -312,6 +332,23 @@ public class CountdownFragment extends Fragment {
         return dialog;
     }
 
+    private static void clearErrorOnEdit(TextInputLayout layout, TextInputEditText field) {
+        field.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                layout.setError(null);
+            }
+        });
+    }
+
     /** An empty date means today; returns null only for invalid input. */
     @Nullable
     private static LocalDate parseDateOrToday(@Nullable CharSequence text) {
@@ -354,11 +391,31 @@ public class CountdownFragment extends Fragment {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
-    /** Without notifications nobody tells the user that a countdown is reached, so say so above the list. */
+    /**
+     * Says above the list when a countdown would go unnoticed: without notifications nobody is
+     * told, and without exact alarms the notification may come late.
+     */
     private void updateNotificationHint() {
-        if (notificationHint != null) {
-            notificationHint.setVisibility(
-                    CountdownAlarms.notificationsAllowed(requireContext()) ? View.GONE : View.VISIBLE);
+        if (notificationHint == null) {
+            return;
+        }
+        Context context = requireContext();
+        if (!CountdownAlarms.notificationsAllowed(context)) {
+            notificationHintText.setText(R.string.countdown_notifications_off);
+            notificationHint.setVisibility(View.VISIBLE);
+        } else if (anyUpcoming && !CountdownAlarms.exactAlarmsAllowed(context)) {
+            notificationHintText.setText(R.string.countdown_exact_alarms_off);
+            notificationHint.setVisibility(View.VISIBLE);
+        } else {
+            notificationHint.setVisibility(View.GONE);
+        }
+    }
+
+    private void onHintAction() {
+        if (!CountdownAlarms.notificationsAllowed(requireContext())) {
+            allowNotifications();
+        } else {
+            startActivity(CountdownAlarms.exactAlarmSettings(requireContext()));
         }
     }
 

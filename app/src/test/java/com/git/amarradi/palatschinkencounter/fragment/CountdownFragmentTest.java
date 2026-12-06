@@ -548,6 +548,23 @@ public class CountdownFragmentTest {
     }
 
     @Test
+    public void dateError_disappearsOnceTheDateIsEdited() {
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                AlertDialog dialog = fragment(a).showEditor(null);
+                ((TextInputEditText) dialog.findViewById(R.id.et_title)).setText("Urlaub");
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                TextInputLayout tilDate = dialog.findViewById(R.id.til_date);
+                assertEquals(a.getString(R.string.countdown_date_invalid), String.valueOf(tilDate.getError()));
+
+                ((TextInputEditText) dialog.findViewById(R.id.et_date)).setText("5.12.2026");
+                assertNull("No stale error after a valid date was typed", tilDate.getError());
+                assertTrue(dialog.isShowing());
+            });
+        }
+    }
+
+    @Test
     public void store_keepsSortedByDate() {
         store.save(new CountdownModel(1, "B", LocalDateTime.of(2050, 1, 1, 0, 0)));
         store.save(new CountdownModel(2, "A", LocalDateTime.of(2027, 1, 1, 0, 0)));
