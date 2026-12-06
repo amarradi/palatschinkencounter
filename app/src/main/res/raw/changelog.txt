@@ -1,4 +1,4 @@
-## [Unreleased]
+## [2.3.1] - 2026-12-06
 
 * Countdown notifications come on time: a hint above the list shows while "Alarms and reminders" is not allowed – one tap opens the setting
 * An error in the countdown dialog disappears as soon as the field is edited

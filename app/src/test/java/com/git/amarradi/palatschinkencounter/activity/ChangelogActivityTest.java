@@ -31,20 +31,15 @@ public class ChangelogActivityTest {
             s.onActivity(a -> {
                 ViewGroup releases = a.findViewById(R.id.changelog_releases);
                 assertTrue(releases.getChildCount() >= 1);
-                // Changes since the last release come first, without a date.
                 View latest = releases.getChildAt(0);
-                assertEquals("Version Unreleased",
+                assertEquals("Version " + BuildConfig.VERSION_NAME,
                         ((TextView) latest.findViewById(R.id.release_version)).getText().toString());
                 assertEquals(View.VISIBLE, latest.findViewById(R.id.release_latest).getVisibility());
-                assertEquals("", ((TextView) latest.findViewById(R.id.release_date)).getText().toString());
+                assertEquals("06.12.2026", ((TextView) latest.findViewById(R.id.release_date)).getText().toString());
                 ViewGroup entries = latest.findViewById(R.id.release_entries);
                 assertEquals(4, entries.getChildCount());
-                View released = releases.getChildAt(1);
-                assertEquals("Version " + BuildConfig.VERSION_NAME,
-                        ((TextView) released.findViewById(R.id.release_version)).getText().toString());
-                assertEquals("06.12.2026", ((TextView) released.findViewById(R.id.release_date)).getText().toString());
-                assertEquals(View.GONE, released.findViewById(R.id.release_latest).getVisibility());
                 assertEquals("The older releases follow", 6, releases.getChildCount());
+                assertEquals(View.GONE, releases.getChildAt(1).findViewById(R.id.release_latest).getVisibility());
                 String first = ((TextView) entries.getChildAt(0).findViewById(R.id.entry_text)).getText().toString();
                 assertFalse("No Markdown markers", first.startsWith("*"));
             });

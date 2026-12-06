@@ -1,0 +1,4 @@
+* Notifications on time: a hint when "Alarms and reminders" is not allowed
+* Errors in the countdown dialog disappear when editing
+* Changelog in English too
+* German also in Austria and Switzerland
