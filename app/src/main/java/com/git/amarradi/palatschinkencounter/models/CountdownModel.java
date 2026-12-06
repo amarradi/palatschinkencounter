@@ -1,7 +1,5 @@
 package com.git.amarradi.palatschinkencounter.models;
 
-import com.git.amarradi.palatschinkencounter.CountdownColor;
-
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
