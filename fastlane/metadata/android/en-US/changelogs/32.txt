@@ -1,0 +1,4 @@
+* New: a start date and time for a countdown's progress bar
+* Collapsed countdowns show the progress bar
+* The countdown list uses less battery
+* The pancake counter is kept in the database; the current count is carried over
