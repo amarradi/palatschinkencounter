@@ -43,9 +43,9 @@ public class CountdownStoreTest {
     public void savedCountdowns_areInTheDatabase_andSurviveANewStore() {
         new CountdownStore(context).save(new CountdownModel(1, "Rente", LocalDateTime.of(2050, 1, 1, 0, 0),
                 LocalDateTime.of(2020, 1, 1, 0, 0), false, CountdownColor.TEAL));
-        assertTrue(context.getDatabasePath(CountdownDatabase.NAME).exists());
+        assertTrue(context.getDatabasePath(AppDatabase.NAME).exists());
         assertFalse("Nothing goes to the shared preferences any more",
-                prefs.contains(CountdownDatabase.LEGACY_COUNTDOWNS));
+                prefs.contains(LegacyPreferences.COUNTDOWNS));
 
         CountdownModel c = new CountdownStore(context).load().get(0);
         assertEquals(1, c.getId());
@@ -95,13 +95,13 @@ public class CountdownStoreTest {
     public void oldCountdownsFromThePreferences_areMovedIntoTheDatabase() {
         long id = LocalDateTime.of(2026, 11, 2, 10, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
         prefs.edit()
-                .putString(CountdownDatabase.LEGACY_COUNTDOWNS, "["
+                .putString(LegacyPreferences.COUNTDOWNS, "["
                         + "{\"id\":" + id + ",\"title\":\"Ohne Erstellung\",\"target\":\"2050-01-01T00:00\"},"
                         + "{\"id\":2,\"title\":\"Voll\",\"target\":\"2051-06-01T08:30:15\","
                         + "\"created\":\"2026-01-01T00:00\",\"timeSet\":false,\"color\":\"pink\"},"
                         + "{\"id\":3,\"title\":\"Regenbogen\",\"target\":\"2052-01-01T00:00\",\"color\":\"rainbow\"},"
                         + "{\"id\":4,\"title\":\"Kaputt\",\"target\":\"kein Datum\"}]")
-                .putStringSet(CountdownDatabase.LEGACY_COLLAPSED, new HashSet<>(Arrays.asList("2", "99")))
+                .putStringSet(LegacyPreferences.COLLAPSED, new HashSet<>(Arrays.asList("2", "99")))
                 .commit();
 
         CountdownStore store = new CountdownStore(context);
@@ -122,7 +122,7 @@ public class CountdownStoreTest {
         assertEquals("Unknown colors fall back to the default", CountdownColor.DEFAULT, all.get(2).getColor());
         assertEquals(Collections.singleton(2L), store.collapsed());
 
-        assertFalse(prefs.contains(CountdownDatabase.LEGACY_COUNTDOWNS));
-        assertFalse(prefs.contains(CountdownDatabase.LEGACY_COLLAPSED));
+        assertFalse(prefs.contains(LegacyPreferences.COUNTDOWNS));
+        assertFalse(prefs.contains(LegacyPreferences.COLLAPSED));
     }
 }

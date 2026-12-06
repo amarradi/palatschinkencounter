@@ -3,6 +3,7 @@ package com.git.amarradi.palatschinkencounter;
 import static android.content.Context.MODE_PRIVATE;
 import static android.os.Looper.getMainLooper;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -42,6 +43,10 @@ public class MainActivityTest {
         return ((TextView) a.findViewById(id)).getText().toString();
     }
 
+    private PancakeCounter counter() {
+        return new PancakeCounterStore(context).load();
+    }
+
     private static String today() {
         return new SimpleDateFormat("dd.MM.yyyy", Locale.GERMAN).format(new Date());
     }
@@ -68,13 +73,16 @@ public class MainActivityTest {
                         text(a, R.id.tv_saveDate));
             });
         }
-        assertEquals(2, prefs.getInt(MainActivity.COUNTER, -1));
-        assertEquals(today(), prefs.getString(MainActivity.SAVEDATE, null));
+        PancakeCounter saved = counter();
+        assertEquals(2, saved.count);
+        assertEquals(today(), saved.lastCountDate);
+        assertFalse("Nothing goes to the shared preferences any more",
+                prefs.contains(LegacyPreferences.COUNTER));
     }
 
     @Test
     public void storedCounter_isRestoredOnStart() {
-        prefs.edit().putInt(MainActivity.COUNTER, 42).putString(MainActivity.SAVEDATE, "01.01.2025").commit();
+        new PancakeCounterStore(context).save(42, "01.01.2025");
         try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
             s.onActivity(a -> {
                 assertEquals("42", text(a, R.id.tv_counterstate));
@@ -82,6 +90,22 @@ public class MainActivityTest {
                         text(a, R.id.tv_saveDate));
             });
         }
+    }
+
+    @Test
+    public void counterOfAnOlderVersion_isMovedFromThePreferencesIntoTheDatabase() {
+        prefs.edit().putInt(LegacyPreferences.COUNTER, 42).putString(LegacyPreferences.SAVE_DATE, "01.01.2025")
+                .commit();
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                assertEquals("42", text(a, R.id.tv_counterstate));
+                assertEquals(context.getString(R.string.last_count_date, "01.01.2025"),
+                        text(a, R.id.tv_saveDate));
+            });
+        }
+        assertEquals(42, counter().count);
+        assertFalse(prefs.contains(LegacyPreferences.COUNTER));
+        assertFalse(prefs.contains(LegacyPreferences.SAVE_DATE));
     }
 
     @Test
@@ -95,7 +119,7 @@ public class MainActivityTest {
 
     @Test
     public void reset_setsCounterToZeroAndClearsDate() {
-        prefs.edit().putInt(MainActivity.COUNTER, 5).putString(MainActivity.SAVEDATE, "01.01.2025").commit();
+        new PancakeCounterStore(context).save(5, "01.01.2025");
         try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
             s.onActivity(a -> {
                 a.onYesClicked();
@@ -104,12 +128,13 @@ public class MainActivityTest {
                         "", text(a, R.id.tv_saveDate));
             });
         }
-        assertEquals(0, prefs.getInt(MainActivity.COUNTER, -1));
+        assertEquals(0, counter().count);
+        assertEquals("", counter().lastCountDate);
     }
 
     @Test
     public void undoAfterReset_restoresAndPersistsCounter() {
-        prefs.edit().putInt(MainActivity.COUNTER, 5).putString(MainActivity.SAVEDATE, "01.01.2025").commit();
+        new PancakeCounterStore(context).save(5, "01.01.2025");
         try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
             s.onActivity(a -> {
                 a.onYesClicked();
@@ -122,6 +147,7 @@ public class MainActivityTest {
             });
         }
         assertEquals("Undo must also be saved, otherwise the counter is 0 after restart",
-                5, prefs.getInt(MainActivity.COUNTER, -1));
+                5, counter().count);
+        assertEquals("01.01.2025", counter().lastCountDate);
     }
 }

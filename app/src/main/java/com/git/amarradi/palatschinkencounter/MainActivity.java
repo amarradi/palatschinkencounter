@@ -1,6 +1,5 @@
 package com.git.amarradi.palatschinkencounter;
 
-
 import static android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
 import static java.lang.String.format;
 
@@ -24,13 +23,13 @@ import android.view.View;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.annotation.VisibleForTesting;
 import androidx.appcompat.app.ActionBarDrawerToggle;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
@@ -46,8 +45,8 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.navigation.NavigationView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.navigation.NavigationView;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.io.File;
@@ -61,8 +60,6 @@ import java.util.Locale;
 public class MainActivity extends AppCompatActivity implements WipeDataDialog.WipeDialogListener {
 
     public static final String SHARED_PREFS = "sharedPrefs";
-    public static final String COUNTER = "text";
-    public static final String SAVEDATE = "date";
     public static final String DESIGN_MODE = "system";
     public static final String MAIN_MODE = "main_mode";
     public static final String MODE_PANCAKES = "pancakes";
@@ -419,18 +416,13 @@ public class MainActivity extends AppCompatActivity implements WipeDataDialog.Wi
     }
 
     public void save_data() {
-        SharedPreferences sharedPreferences = getSharedPreferences(SHARED_PREFS, MODE_PRIVATE);
-        SharedPreferences.Editor editor = sharedPreferences.edit();
-        editor.putInt(COUNTER, counter);
-        editor.putString(SAVEDATE, saveDate);
-        editor.apply();
+        new PancakeCounterStore(this).save(counter, saveDate != null ? saveDate : "");
     }
 
     public void load_data() {
-        SharedPreferences sharedPreferences = getSharedPreferences(SHARED_PREFS, MODE_PRIVATE);
-        counter = sharedPreferences.getInt(COUNTER, 0);
-        saveDate = sharedPreferences.getString(SAVEDATE, "");
-
+        PancakeCounter stored = new PancakeCounterStore(this).load();
+        counter = stored.count;
+        saveDate = stored.lastCountDate;
     }
 
     @SuppressLint("DefaultLocale")
