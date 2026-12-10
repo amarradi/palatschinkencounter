@@ -27,44 +27,50 @@
         </provider>
 
         <activity
-            android:name=".MainActivity"
+            android:name=".activity.MainActivity"
             android:exported="true"
             android:hardwareAccelerated="true"
             android:roundIcon="@drawable/logo_psc_512_transparent"
-            android:theme="@style/Theme.App.Starting">
+            android:theme="@style/Theme.App.Starting" />
+        <!-- The launcher entry keeps the old component name, so that shortcuts on the home screen
+             still work after the activity moved into its package. -->
+        <activity-alias
+            android:name=".MainActivity"
+            android:exported="true"
+            android:targetActivity=".activity.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
         <activity
-            android:name=".ChangelogActivity"
+            android:name=".activity.ChangelogActivity"
             android:exported="true"
             android:label="@string/changelogActivity"
-            android:parentActivityName=".MainActivity"
+            android:parentActivityName=".activity.MainActivity"
             android:roundIcon="@drawable/logo_psc_512_transparent"/>
         <activity
-            android:name=".AboutActivity"
+            android:name=".activity.AboutActivity"
             android:label="@string/about"
-            android:parentActivityName=".MainActivity"
+            android:parentActivityName=".activity.MainActivity"
             android:roundIcon="@drawable/logoswsplash" />
         <activity
-            android:name=".RecipeActivity"
+            android:name=".activity.RecipeActivity"
             android:label="@string/txt_menu_item_recipe"
-            android:parentActivityName=".MainActivity"
+            android:parentActivityName=".activity.MainActivity"
             android:roundIcon="@drawable/logo_psc_512_transparent" />
 
         <receiver
-            android:name=".CountdownNotifyReceiver"
+            android:name=".notification.CountdownNotifyReceiver"
             android:exported="false" />
         <receiver
-            android:name=".CountdownRescheduleReceiver"
+            android:name=".notification.CountdownRescheduleReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-                <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
     </application>

@@ -1,12 +1,10 @@
 package com.git.amarradi.palatschinkencounter.models;
 
-import com.git.amarradi.palatschinkencounter.CountdownColor;
-
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 
-/** A saved countdown: a title, the date/time it counts towards and when it was created. */
+/** A saved countdown: a title, the date/time it counts towards and when it started. */
 public class CountdownModel {
 
     private final long id;
@@ -51,7 +49,10 @@ public class CountdownModel {
         return target;
     }
 
-    /** Start of the progress status: the moment the countdown was created. */
+    /**
+     * Start of the progress status: chosen by the user, otherwise the day the countdown was
+     * created at noon (older countdowns: the moment they were created).
+     */
     public LocalDateTime getCreated() {
         return created;
     }

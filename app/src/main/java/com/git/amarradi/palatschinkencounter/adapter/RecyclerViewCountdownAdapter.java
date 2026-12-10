@@ -33,10 +33,10 @@ import androidx.core.content.res.ResourcesCompat;
 import androidx.core.graphics.ColorUtils;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.git.amarradi.palatschinkencounter.CountdownColor;
-import com.git.amarradi.palatschinkencounter.DateDiff;
 import com.git.amarradi.palatschinkencounter.R;
+import com.git.amarradi.palatschinkencounter.models.CountdownColor;
 import com.git.amarradi.palatschinkencounter.models.CountdownModel;
+import com.git.amarradi.palatschinkencounter.util.DateDiff;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
@@ -44,9 +44,9 @@ import com.google.android.material.progressindicator.LinearProgressIndicator;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.HashSet;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -181,11 +181,11 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
         View bar = new View(context);
         bar.setBackground(new ProgressBarDrawable(progress.getTrackColor(), progress.getIndicatorColor()[0],
                 (float) progress.getProgress() / progress.getMax()));
-        ViewGroup details = (ViewGroup) progress.getParent();
+        ViewGroup parent = (ViewGroup) progress.getParent();
         LinearLayout.LayoutParams barParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, progress.getTrackThickness());
         barParams.topMargin = ((ViewGroup.MarginLayoutParams) progress.getLayoutParams()).topMargin;
-        details.addView(bar, details.indexOfChild(progress), barParams);
+        parent.addView(bar, parent.indexOfChild(progress), barParams);
         progress.setVisibility(View.GONE);
         frame.addView(card);
 
@@ -323,10 +323,15 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
 
         /**
          * Collapsed, the card shows the title with the target date after it, and the
-         * remaining time below. Expanded, it shows all units and the progress.
+         * remaining time below and the progress bar under it. Expanded, it shows all units, the
+         * progress bar and the progress in words.
          */
         void setCollapsed(boolean collapsed) {
             details.setVisibility(collapsed ? View.GONE : View.VISIBLE);
+            status.setVisibility(collapsed ? View.GONE : View.VISIBLE);
+            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) progress.getLayoutParams();
+            params.topMargin = Math.round((collapsed ? 12 : 20) * itemView.getResources().getDisplayMetrics().density);
+            progress.setLayoutParams(params);
             expand.setRotation(collapsed ? 180 : 0);
             expand.setContentDescription(itemView.getResources().getString(
                     collapsed ? R.string.countdown_expand : R.string.countdown_collapse));
@@ -367,10 +372,10 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
             DateDiff diff = DateDiff.between(now, item.getTarget());
             Resources res = itemView.getResources();
             if (isCollapsed()) {
-                subtitle.setText(formatCompact(res, diff));
+                setTextIfChanged(subtitle, formatCompact(res, diff));
             } else {
-                subtitle.setText(res.getString(diff.past ? R.string.countdown_since : R.string.countdown_until,
-                        formatTarget(item)));
+                setTextIfChanged(subtitle, res.getString(
+                        diff.past ? R.string.countdown_since : R.string.countdown_until, formatTarget(item)));
             }
             setUnit(years, R.plurals.countdown_unit_years, diff.years, false);
             setUnit(months, R.plurals.countdown_unit_months, diff.months, false);
@@ -390,13 +395,16 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
             dateUnits.setVisibility(leading ? View.GONE : View.VISIBLE);
 
             double done = DateDiff.progress(item.getCreated(), item.getTarget(), now);
-            progress.setProgressCompat((int) Math.floor(done * progress.getMax()), false);
+            int value = (int) Math.floor(done * progress.getMax());
+            if (progress.getProgress() != value) {
+                progress.setProgressCompat(value, false);
+            }
             boolean reached = done >= 1;
             if (shownReached == null || shownReached != reached) {
                 shownReached = reached;
                 icon.setImageResource(reached ? R.drawable.outline_task_alt_24 : R.drawable.outline_hourglass_24);
             }
-            status.setText(reached
+            setTextIfChanged(status, reached
                     ? res.getString(R.string.countdown_reached)
                     : res.getString(R.string.countdown_progress, formatPercent(done),
                             DATE_ONLY.format(item.getCreated())));
@@ -429,10 +437,21 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
 
         private static void setUnit(View unit, @PluralsRes int label, long value, boolean twoDigits) {
             int quantity = (int) Math.min(value, Integer.MAX_VALUE);
-            ((TextView) unit.findViewById(R.id.unit_value))
-                    .setText(twoDigits ? String.format(Locale.ROOT, "%02d", value) : String.valueOf(value));
-            ((TextView) unit.findViewById(R.id.unit_label))
-                    .setText(unit.getResources().getQuantityString(label, quantity));
+            setTextIfChanged(unit.findViewById(R.id.unit_value),
+                    twoDigits ? String.format(Locale.ROOT, "%02d", value) : String.valueOf(value));
+            setTextIfChanged(unit.findViewById(R.id.unit_label),
+                    unit.getResources().getQuantityString(label, quantity));
+        }
+
+        /**
+         * The cards are updated every second, but mostly only the seconds change. Setting the
+         * same text again would still lay out and redraw the whole list, so unchanged text is
+         * left alone.
+         */
+        static void setTextIfChanged(TextView view, String text) {
+            if (!text.contentEquals(view.getText())) {
+                view.setText(text);
+            }
         }
     }
 }

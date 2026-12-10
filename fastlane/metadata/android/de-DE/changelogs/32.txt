@@ -1,0 +1,4 @@
+* Neu: Startdatum und -zeit für den Fortschrittsbalken eines Countdowns
+* Eingeklappte Countdowns zeigen den Fortschrittsbalken
+* Die Countdown-Liste braucht weniger Akku
+* Der Palatschinken-Zähler wird in der Datenbank gespeichert; der bisherige Stand wird übernommen

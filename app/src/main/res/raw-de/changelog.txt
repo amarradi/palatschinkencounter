@@ -1,0 +1,51 @@
+## [2.3.1] - 2026-12-06
+
+* Countdown-Benachrichtigungen kommen pünktlich: Über der Liste steht ein Hinweis, solange „Wecker und Erinnerungen“ nicht erlaubt ist – ein Tipp führt direkt zur Einstellung
+* Eine Fehlermeldung im Countdown-Dialog verschwindet, sobald das Feld bearbeitet wird
+* Der Changelog ist jetzt auch auf Englisch
+* Die App ist jetzt in allen deutschsprachigen Ländern auf Deutsch, z. B. auch in Österreich und der Schweiz
+
+## [2.3] - 2026-12-06
+
+* Neu: Für jeden Countdown lässt sich ein Startdatum und eine Startzeit festlegen, ab dem der Fortschrittsbalken zählt – ohne Angabe gilt heute bzw. 12:00 Uhr; der Start liegt nie in der Zukunft
+* Eingeklappte Countdowns zeigen jetzt auch den Fortschrittsbalken
+* Die geöffnete Countdown-Liste braucht deutlich weniger Akku
+* Auch die gezählten Palatschinken werden jetzt in der Datenbank gespeichert; der bisherige Stand wird beim ersten Start automatisch übernommen
+
+## [2.2.2] - 2026-12-02
+
+* Technische Anpassung, damit die App auf F-Droid gebaut werden kann
+
+## [2.2.1] - 2026-12-01
+
+* Das Rezept heißt jetzt „Familienrezept“
+* Mit mehr Portionen stimmt jetzt auch der Text: „3 Portionen“, „3 Prisen Salz“
+* Die Zahl der Palatschinken in der Zubereitung wächst mit den Portionen mit (5–6 pro Portion)
+* Beim Bearbeiten eines Countdowns steht die Uhrzeit ohne Sekunden da, z. B. „19:00“
+* Im englischen Rezept steht „grams“ statt „Gramm“
+
+## [2.2] - 2026-12-01
+
+* Neu: Countdowns lassen sich einklappen – dann zeigen sie kompakt den Titel mit Zieldatum und darunter die verbleibende Zeit, z. B. „1 Jahr 17 Tage 08:05:03“
+* Neu: Jeder Countdown lässt sich als Bild teilen
+* Neues Design der Countdowns: farbig getönte Karten, Stunden, Minuten und Sekunden in Kacheln wie bei einer Uhr, ein Häkchen sobald das Ziel erreicht ist
+* Einheiten, die noch 0 sind (z. B. „0 Jahre 0 Monate“), werden weggelassen
+* Lange Titel werden vollständig angezeigt und umgebrochen statt gekürzt
+* Über den Countdowns steht jetzt „Countdown“
+* Ein kleines ⓘ über den Countdowns erklärt, wie sie funktionieren
+* Navigation und Einstellungen sind in ein Seitenmenü umgezogen, das Design ist noch einheitlicher
+* Der Changelog und die Seite „Über die App“ sind übersichtlicher gestaltet
+* Auf der Seite „Über die App“ steht bei den Countdowns ein Gedanke zu Psalm 90,12
+* Unter Android 15 und neuer ist das Seitenmenü oben nicht mehr abgeschnitten
+* Countdowns werden jetzt in einer Datenbank gespeichert; vorhandene Countdowns werden beim ersten Start automatisch übernommen
+
+## [2.1] - 2026-11-30
+
+* Neu: Countdowns – auf der Startseite kann jetzt zwischen Palatschinken zählen und Countdowns umgeschaltet werden
+* Countdowns mit eigenem Titel anlegen, z. B. „Sommerurlaub 15.07.2027“; Datum und Uhrzeit lassen sich frei eintippen oder auswählen
+* Die Uhrzeit ist optional – ohne Haken bei „Uhrzeit festlegen“ läuft der Countdown bis 12:00 Uhr mittags
+* Jeder Countdown kann eine eigene Farbe bekommen (Rahmen, Hintergrund und Fortschrittsbalken)
+* Die verbleibende Zeit läuft live in Jahren, Monaten, Wochen, Tagen, Stunden, Minuten und Sekunden
+* Ein Fortschrittsbalken zeigt, wie viel der Zeit bis zum Ziel schon geschafft ist
+* Eine Benachrichtigung meldet, sobald ein Countdown sein Ziel erreicht – auch nach einem Neustart des Handys
+* Countdowns können bearbeitet und gelöscht werden (Löschen lässt sich rückgängig machen)
