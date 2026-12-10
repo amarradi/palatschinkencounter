@@ -29,7 +29,7 @@ Builds:
 
   - versionName: 2.3.1
     versionCode: 33
-    commit: 4a5767317708fbaa6e18cded9dcd42a78333f052
+    commit: f256ab963f60ee6643b6a38618bfbcb727a3e50f
     subdir: app
     sudo:
       - apt-get update
