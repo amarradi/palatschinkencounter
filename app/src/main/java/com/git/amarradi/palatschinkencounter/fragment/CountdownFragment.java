@@ -659,7 +659,12 @@ public class CountdownFragment extends Fragment {
         picker.show(getChildFragmentManager(), "countdown_date");
     }
 
-    private void pickTime(TextInputEditText field) {
+    /**
+     * Opens on the clock dial; keyboard input is one tap away. Without the explicit mode a
+     * 24-hour picker opens in keyboard input. The seconds entered are kept.
+     */
+    @VisibleForTesting
+    MaterialTimePicker pickTime(TextInputEditText field) {
         LocalTime current = DateInput.parseTime(field.getText());
         if (current == null) {
             current = DateInput.DEFAULT_TIME;
@@ -667,11 +672,13 @@ public class CountdownFragment extends Fragment {
         final int second = current.getSecond();
         MaterialTimePicker picker = new MaterialTimePicker.Builder()
                 .setTimeFormat(TimeFormat.CLOCK_24H)
+                .setInputMode(MaterialTimePicker.INPUT_MODE_CLOCK)
                 .setHour(current.getHour())
                 .setMinute(current.getMinute())
                 .build();
         picker.addOnPositiveButtonClickListener(v -> field.setText(DateInput.formatTime(
                 LocalTime.of(picker.getHour(), picker.getMinute(), second))));
         picker.show(getChildFragmentManager(), "countdown_time");
+        return picker;
     }
 }
