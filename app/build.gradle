@@ -44,6 +44,14 @@ android {
         }
     }
 
+    // The release APK is named the way the F-Droid recipe expects it in the GitHub release
+    // (Binaries: .../v%v/Palatschinkencounter_%v.apk), e.g. Palatschinkencounter_2.4.apk.
+    applicationVariants.configureEach { variant ->
+        variant.outputs.configureEach {
+            def suffix = variant.buildType.name == 'release' ? '' : "-${variant.buildType.name}"
+            outputFileName = "Palatschinkencounter_${variant.versionName}${suffix}.apk"
+        }
+    }
 }
 
 dependencies {
@@ -61,6 +69,6 @@ dependencies {
     androidTestImplementation 'androidx.test:rules:1.7.0'
     implementation 'com.google.android.material:material:1.14.0'
     implementation 'de.cketti.library.changelog:ckchangelog:1.2.2'
-    implementation 'androidx.room:room-runtime:2.8.4'
-    annotationProcessor 'androidx.room:room-compiler:2.8.4'
+    implementation 'androidx.room:room-runtime:2.8.5'
+    annotationProcessor 'androidx.room:room-compiler:2.8.5'
 }
