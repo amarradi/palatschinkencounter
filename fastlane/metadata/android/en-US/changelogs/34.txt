@@ -1,0 +1,3 @@
+* New: counters that count up from a start
+* Switch a counter between countdown and count-up when editing
+* Time picker opens on the clock dial, typing is one tap away

@@ -5,8 +5,8 @@
 <h1 align="center">Palatschinkencounter</h1>
 
 <p align="center">
-  <b>Palatschinken zählen, nach dem Familienrezept vom Balaton backen, Tage herunterzählen.</b><br>
-  <i>Count your pancakes, bake them from a family recipe, count down to special days.</i>
+  <b>Palatschinken zählen, nach dem Familienrezept vom Balaton backen, Tage herunter- und hochzählen.</b><br>
+  <i>Count your pancakes, bake them from a family recipe, count down to special days and count up from them.</i>
 </p>
 
 <p align="center">
@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 2.2" src="https://img.shields.io/badge/version-2.2-7a5600">
+  <img alt="Version 2.4" src="https://img.shields.io/badge/version-2.4-7a5600">
   <img alt="Android 9+" src="https://img.shields.io/badge/Android-9%2B-3ddc84?logo=android&logoColor=white">
   <img alt="Lizenz Apache 2.0" src="https://img.shields.io/badge/Lizenz-Apache%202.0-blue">
 </p>
@@ -27,7 +27,7 @@
 
 <p align="center">
   <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/1.png" width="190" alt="Zähler">
-  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/2.png" width="190" alt="Countdowns">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/9.png" width="190" alt="Hochzähler und Countdowns">
   <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/6.png" width="190" alt="Familienrezept">
   <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/8.png" width="190" alt="Dunkles Design">
 </p>
@@ -49,8 +49,10 @@ Das Familienrezept für die besten ungarischen Palatschinken vom Balaton ist dir
 alle Zutaten und jeder Schritt der Zubereitung. Wähle die Zahl der Portionen, und Mengen und
 Stückzahl rechnen sich automatisch mit.
 
-### ⏳ Vorfreuen
+### ⏳ Vorfreuen und Zurückblicken
 - Countdowns für alles, worauf du dich freust: den nächsten Urlaub, einen Geburtstag, Weihnachten oder den nächsten Palatschinkenabend
+- Hochzähler für alles, was schon läuft: seit der Hochzeit, seit dem Umzug oder seit der neuen Palatschinkenpfanne – wählbar über den Button „Zähler“
+- Ein Zähler lässt sich beim Bearbeiten zwischen Countdown und Hochzähler umstellen
 - Optionale Uhrzeit und eine eigene Farbe für jeden Countdown
 - Die Restzeit läuft live mit, ein Fortschrittsbalken zeigt, wie viel Zeit schon geschafft ist
 - Einklappen für eine kompakte Übersicht mit Titel, Datum und Restzeit
@@ -74,6 +76,9 @@ Stückzahl rechnen sich automatisch mit.
   <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/6.png" width="160" alt="Familienrezept">
   <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/7.png" width="160" alt="Über die App">
   <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/8.png" width="160" alt="Dunkles Design">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/9.png" width="160" alt="Hochzähler">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/10.png" width="160" alt="Countdown oder Hochzähler wählen">
+  <img src="fastlane/metadata/android/de-DE/images/phoneScreenshots/11.png" width="160" alt="Neuer Hochzähler">
 </p>
 </details>
 
@@ -81,7 +86,7 @@ Stückzahl rechnen sich automatisch mit.
 
 <p align="center">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="190" alt="Counter">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="190" alt="Countdowns">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/9.png" width="190" alt="Count-ups and countdowns">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="190" alt="Family recipe">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8.png" width="190" alt="Dark theme">
 </p>
@@ -93,6 +98,7 @@ project at Lake Balaton and is a little declaration of love to them.
 - 🥞 **Count** – one tap on **+** per pancake, see when you last counted, share your count as a picture, reset with undo
 - 👨‍🍳 **Bake** – the family recipe for the best Hungarian pancakes, with amounts and number of pancakes scaled to your portions
 - ⏳ **Look forward** – live countdowns with optional time, colors, progress bar, compact collapsed view, sharing and a notification at the target
+- 🕰️ **Look back** – count-ups that run on from a start, e.g. since your wedding; any counter can be switched between countdown and count-up
 - ✨ **Also** – light and dark theme, no ads, no tracking, works offline, open source
 
 <details>
@@ -107,6 +113,9 @@ project at Lake Balaton and is a little declaration of love to them.
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="160" alt="Family recipe">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" width="160" alt="About">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8.png" width="160" alt="Dark theme">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/9.png" width="160" alt="Count-ups">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/10.png" width="160" alt="Choose countdown or count-up">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/11.png" width="160" alt="New count-up">
 </p>
 </details>
 

@@ -1,3 +1,9 @@
+## [2.4] - 2026-12-14
+
+* Neu: Hochzähler – der Button „Zähler“ bietet jetzt „Countdown“ oder „Hochzähler“; ein Hochzähler zählt ab seinem Start weiter, z. B. seit einem Geburtstag oder der Hochzeit
+* Ein bestehender Zähler lässt sich beim Bearbeiten zwischen Countdown und Hochzähler umstellen
+* Die Uhrzeitauswahl öffnet mit dem Zifferblatt; die Uhrzeit lässt sich mit einem Tipp auf den Button unten links auch eintippen
+
 ## [2.3.1] - 2026-12-06
 
 * Countdown-Benachrichtigungen kommen pünktlich: Über der Liste steht ein Hinweis, solange „Wecker und Erinnerungen“ nicht erlaubt ist – ein Tipp führt direkt zur Einstellung

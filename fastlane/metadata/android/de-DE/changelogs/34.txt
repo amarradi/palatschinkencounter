@@ -1,0 +1,3 @@
+* Neu: Hochzähler, die ab einem Start hochzählen
+* Zähler beim Bearbeiten zwischen Countdown und Hochzähler umstellen
+* Uhrzeitauswahl öffnet mit dem Zifferblatt, Eintippen per Tipp
