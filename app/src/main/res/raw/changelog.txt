@@ -1,3 +1,9 @@
+## [2.4] - 2026-12-14
+
+* New: counters that count up – the "Counter" button now offers "Countdown" or "Count up"; a count-up runs on from its start, e.g. since a birthday or a wedding
+* An existing counter can be switched between countdown and count-up when editing
+* The time picker opens on the clock dial; typing the time instead is one tap away (button at the bottom left)
+
 ## [2.3.1] - 2026-12-06
 
 * Countdown notifications come on time: a hint above the list shows while "Alarms and reminders" is not allowed – one tap opens the setting

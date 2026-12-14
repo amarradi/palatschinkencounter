@@ -39,6 +39,7 @@ import com.google.android.material.navigation.NavigationView;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.android.material.timepicker.MaterialTimePicker;
 
 import org.junit.After;
 import org.junit.Before;
@@ -336,6 +337,23 @@ public class CountdownFragmentTest {
     }
 
     @Test
+    public void timePicker_opensOnClockDial_atEnteredTime() {
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                AlertDialog editor = fragment(a).showEditor(null);
+                TextInputEditText time = editor.findViewById(R.id.et_time);
+                time.setText("8:30:15");
+
+                MaterialTimePicker picker = fragment(a).pickTime(time);
+                shadowOf(getMainLooper()).idle();
+                assertEquals(MaterialTimePicker.INPUT_MODE_CLOCK, picker.getInputMode());
+                assertEquals(8, picker.getHour());
+                assertEquals(30, picker.getMinute());
+            });
+        }
+    }
+
+    @Test
     public void editor_timeIsOptionalWithCheckbox() {
         try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
             s.onActivity(a -> {
@@ -560,6 +578,125 @@ public class CountdownFragmentTest {
                 ((TextInputEditText) dialog.findViewById(R.id.et_date)).setText("5.12.2026");
                 assertNull("No stale error after a valid date was typed", tilDate.getError());
                 assertTrue(dialog.isShowing());
+            });
+        }
+    }
+
+    @Test
+    public void countUp_countsTheTimeSinceItsStart_withoutProgress() {
+        store.save(new CountdownModel(1, "Nichtraucher", LocalDateTime.of(2025, 11, 27, 22, 0),
+                LocalDateTime.of(2025, 11, 27, 22, 0), true, CountdownColor.DEFAULT, true));
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                View card = firstCard(a);
+                assertEquals(a.getString(R.string.countdown_since, "27.11.2025, 22:00"),
+                        ((TextView) card.findViewById(R.id.countdown_subtitle)).getText().toString());
+                assertEquals("1", unit(card, R.id.unit_years, R.id.unit_value));
+                assertEquals("1", unit(card, R.id.unit_days, R.id.unit_value));
+                assertEquals("02", unit(card, R.id.unit_hours, R.id.unit_value));
+                assertEquals(View.GONE, card.findViewById(R.id.countdown_progress).getVisibility());
+                assertEquals(View.GONE, card.findViewById(R.id.countdown_status).getVisibility());
+            });
+        }
+    }
+
+    @Test
+    public void editor_countUp_startsNowByDefault() {
+        setNow(LocalDateTime.of(2026, 12, 14, 10, 35, 20));
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                AlertDialog dialog = fragment(a).showEditor(null, true);
+                ((TextInputEditText) dialog.findViewById(R.id.et_title)).setText("Palatschinken-Pause");
+                assertEquals("The kind was chosen at the button",
+                        View.GONE, dialog.findViewById(R.id.mode_toggle).getVisibility());
+                assertEquals(a.getString(R.string.count_up_new),
+                        ((TextView) dialog.findViewById(androidx.appcompat.R.id.alertTitle)).getText().toString());
+                assertEquals("14.12.2026",
+                        String.valueOf(((TextInputEditText) dialog.findViewById(R.id.et_date)).getText()));
+                assertEquals(View.GONE, dialog.findViewById(R.id.cb_start).getVisibility());
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                assertFalse(dialog.isShowing());
+                CountdownModel saved = store.load().get(0);
+                assertTrue(saved.isCountUp());
+                assertTrue(saved.isTimeSet());
+                assertEquals(LocalDateTime.of(2026, 12, 14, 10, 35), saved.getTarget());
+            });
+        }
+    }
+
+    @Test
+    public void fab_opensAMenuWithBothKinds_andEachOpensItsEditor() {
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                View menu = a.findViewById(R.id.fab_menu);
+                assertEquals(View.GONE, menu.getVisibility());
+                a.findViewById(R.id.fab_add_countdown).performClick();
+                assertTrue(fragment(a).isFabMenuOpen());
+                assertEquals(View.VISIBLE, menu.getVisibility());
+                assertEquals(View.VISIBLE, a.findViewById(R.id.fab_scrim).getVisibility());
+
+                a.findViewById(R.id.fab_add_count_up).performClick();
+                assertFalse("Choosing closes the menu", fragment(a).isFabMenuOpen());
+                AlertDialog editor = (AlertDialog) ShadowDialog.getLatestDialog();
+                assertEquals(View.GONE, editor.findViewById(R.id.cb_start).getVisibility());
+                ((TextInputEditText) editor.findViewById(R.id.et_title)).setText("Seit jetzt");
+                editor.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                assertTrue(store.load().get(0).isCountUp());
+
+                a.findViewById(R.id.fab_add_countdown).performClick();
+                a.findViewById(R.id.fab_add_count_down).performClick();
+                editor = (AlertDialog) ShadowDialog.getLatestDialog();
+                assertEquals(View.VISIBLE, editor.findViewById(R.id.cb_start).getVisibility());
+            });
+        }
+    }
+
+    @Test
+    public void fabMenu_closesOnScrimTapAndOnBack() {
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                a.findViewById(R.id.fab_add_countdown).performClick();
+                a.findViewById(R.id.fab_scrim).performClick();
+                assertFalse(fragment(a).isFabMenuOpen());
+
+                a.findViewById(R.id.fab_add_countdown).performClick();
+                a.getOnBackPressedDispatcher().onBackPressed();
+                assertFalse(fragment(a).isFabMenuOpen());
+                assertFalse("Back only closed the menu", a.isFinishing());
+            });
+        }
+    }
+
+    @Test
+    public void editor_countUp_mustNotStartInTheFuture() {
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                AlertDialog dialog = fragment(a).showEditor(null, true);
+                ((TextInputEditText) dialog.findViewById(R.id.et_title)).setText("Später");
+                ((TextInputEditText) dialog.findViewById(R.id.et_date)).setText("1.1.2050");
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                assertTrue(dialog.isShowing());
+                assertEquals(a.getString(R.string.countdown_start_in_future),
+                        String.valueOf(((TextInputLayout) dialog.findViewById(R.id.til_date)).getError()));
+                assertTrue(store.load().isEmpty());
+            });
+        }
+    }
+
+    @Test
+    public void editor_editsACountUp_andCanTurnItIntoACountdown() {
+        store.save(new CountdownModel(1, "Hochzeit", LocalDateTime.of(2000, 6, 1, 14, 30),
+                LocalDateTime.of(2000, 6, 1, 14, 30), true, CountdownColor.DEFAULT, true));
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                AlertDialog dialog = fragment(a).showEditor(store.load().get(0));
+                assertEquals(View.GONE, dialog.findViewById(R.id.cb_start).getVisibility());
+                dialog.findViewById(R.id.mode_countdown).performClick();
+                assertEquals(View.VISIBLE, dialog.findViewById(R.id.cb_start).getVisibility());
+                ((TextInputEditText) dialog.findViewById(R.id.et_date)).setText("1.6.2030");
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+                assertFalse(dialog.isShowing());
+                assertFalse(store.load().get(0).isCountUp());
             });
         }
     }

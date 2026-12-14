@@ -23,6 +23,7 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -44,6 +45,7 @@ import com.git.amarradi.palatschinkencounter.models.CountdownModel;
 import com.git.amarradi.palatschinkencounter.notification.CountdownAlarms;
 import com.git.amarradi.palatschinkencounter.util.DateDiff;
 import com.git.amarradi.palatschinkencounter.util.DateInput;
+import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.datepicker.CalendarConstraints;
@@ -119,6 +121,16 @@ public class CountdownFragment extends Fragment {
     /** At least one countdown is still ahead, so an alarm is waiting for it. */
     private boolean anyUpcoming;
     private View root;
+    private ExtendedFloatingActionButton fab;
+    private View fabMenu;
+    private View fabScrim;
+    private boolean fabMenuOpen;
+    private final OnBackPressedCallback closeFabMenuOnBack = new OnBackPressedCallback(false) {
+        @Override
+        public void handleOnBackPressed() {
+            setFabMenuOpen(false);
+        }
+    };
 
     public CountdownFragment() {
         super(R.layout.fragment_countdown);
@@ -141,8 +153,20 @@ public class CountdownFragment extends Fragment {
         // Live updates use payloads; no change animation, so the numbers don't flicker.
         list.setItemAnimator(null);
 
-        ExtendedFloatingActionButton fab = view.findViewById(R.id.fab_add_countdown);
-        fab.setOnClickListener(v -> showEditor(null));
+        fab = view.findViewById(R.id.fab_add_countdown);
+        fabMenu = view.findViewById(R.id.fab_menu);
+        fabScrim = view.findViewById(R.id.fab_scrim);
+        fab.setOnClickListener(v -> setFabMenuOpen(!fabMenuOpen));
+        fabScrim.setOnClickListener(v -> setFabMenuOpen(false));
+        view.findViewById(R.id.fab_add_count_down).setOnClickListener(v -> {
+            setFabMenuOpen(false);
+            showEditor(null, false);
+        });
+        view.findViewById(R.id.fab_add_count_up).setOnClickListener(v -> {
+            setFabMenuOpen(false);
+            showEditor(null, true);
+        });
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), closeFabMenuOnBack);
 
         reload();
     }
@@ -163,6 +187,9 @@ public class CountdownFragment extends Fragment {
     @Override
     public void onHiddenChanged(boolean hidden) {
         super.onHiddenChanged(hidden);
+        if (hidden) {
+            setFabMenuOpen(false);
+        }
         updateTicker();
     }
 
@@ -185,15 +212,65 @@ public class CountdownFragment extends Fragment {
         LocalDateTime now = now();
         anyUpcoming = false;
         for (CountdownModel c : countdowns) {
-            anyUpcoming |= c.getTarget().isAfter(now);
+            anyUpcoming |= !c.isCountUp() && c.getTarget().isAfter(now);
         }
         updateNotificationHint();
         updateTicker(); // starts with the first countdown, stops after the last one is deleted
     }
 
+    /**
+     * The add button opens a small menu above it, one button per kind of counter, and turns into
+     * a close button; the list behind is dimmed. A tap beside it or Back closes it again.
+     */
+    @VisibleForTesting
+    void setFabMenuOpen(boolean open) {
+        if (fab == null || fabMenuOpen == open) {
+            return;
+        }
+        fabMenuOpen = open;
+        closeFabMenuOnBack.setEnabled(open);
+        fab.setIconResource(open ? R.drawable.round_close_24 : R.drawable.round_add_24);
+        fab.setContentDescription(open ? getString(R.string.countdown_add_close) : null);
+        if (open) {
+            fab.shrink();
+        } else {
+            fab.extend();
+        }
+        long duration = getResources().getInteger(android.R.integer.config_shortAnimTime);
+        fabScrim.animate().cancel();
+        fabMenu.animate().cancel();
+        if (open) {
+            fabScrim.setVisibility(View.VISIBLE);
+            fabScrim.animate().alpha(0.85f).setDuration(duration).start();
+            fabMenu.setVisibility(View.VISIBLE);
+            fabMenu.setAlpha(0f);
+            fabMenu.setTranslationY(dp(16));
+            fabMenu.animate().alpha(1f).translationY(0).setDuration(duration).start();
+        } else {
+            fabScrim.animate().alpha(0f).setDuration(duration)
+                    .withEndAction(() -> fabScrim.setVisibility(View.GONE)).start();
+            fabMenu.animate().alpha(0f).translationY(dp(16)).setDuration(duration)
+                    .withEndAction(() -> fabMenu.setVisibility(View.GONE)).start();
+        }
+    }
+
+    @VisibleForTesting
+    boolean isFabMenuOpen() {
+        return fabMenuOpen;
+    }
+
     /** Opens the add/edit dialog; {@code existing == null} creates a new countdown. */
     @VisibleForTesting
     AlertDialog showEditor(@Nullable CountdownModel existing) {
+        return showEditor(existing, false);
+    }
+
+    /**
+     * Opens the add/edit dialog. {@code existing == null} creates a new counter of the kind
+     * chosen before ({@code newCountUp}); an existing one can be switched to the other kind.
+     */
+    @VisibleForTesting
+    AlertDialog showEditor(@Nullable CountdownModel existing, boolean newCountUp) {
         View form = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_countdown, (ViewGroup) null);
         TextInputLayout tilTitle = form.findViewById(R.id.til_title);
         TextInputLayout tilDate = form.findViewById(R.id.til_date);
@@ -208,6 +285,10 @@ public class CountdownFragment extends Fragment {
         TextInputLayout tilStartTime = form.findViewById(R.id.til_start_time);
         TextInputEditText etStartDate = form.findViewById(R.id.et_start_date);
         TextInputEditText etStartTime = form.findViewById(R.id.et_start_time);
+        MaterialButtonToggleGroup modeToggle = form.findViewById(R.id.mode_toggle);
+        boolean[] countUp = {existing != null ? existing.isCountUp() : newCountUp};
+        // The kind of a new counter was chosen at the button; only an existing one can switch.
+        modeToggle.setVisibility(existing != null ? View.VISIBLE : View.GONE);
 
         if (existing != null) {
             etTitle.setText(existing.getTitle());
@@ -271,13 +352,13 @@ public class CountdownFragment extends Fragment {
         clearErrorOnEdit(tilStartDate, etStartDate);
         clearErrorOnEdit(tilStartTime, etStartTime);
 
-        tilDate.setEndIconOnClickListener(v -> pickDate(etDate, false));
+        tilDate.setEndIconOnClickListener(v -> pickDate(etDate, countUp[0]));
         tilTime.setEndIconOnClickListener(v -> pickTime(etTime));
         tilStartDate.setEndIconOnClickListener(v -> pickDate(etStartDate, true));
         tilStartTime.setEndIconOnClickListener(v -> pickTime(etStartTime));
 
         MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(existing == null ? R.string.countdown_new : R.string.countdown_edit)
+                .setTitle(editorTitle(existing, countUp[0]))
                 .setView(form)
                 .setPositiveButton(R.string.countdown_save, null)
                 .setNegativeButton(R.string.countdown_cancel, null);
@@ -285,6 +366,36 @@ public class CountdownFragment extends Fragment {
             builder.setNeutralButton(R.string.countdown_delete, (d, w) -> confirmDelete(existing));
         }
         AlertDialog dialog = builder.show();
+
+        // A count-up starts at the date it is given: the date is its start, and it has no
+        // separate start for a progress bar. A new one starts right now unless changed.
+        Runnable applyMode = () -> {
+            boolean up = countUp[0];
+            if (up && isEmpty(etDate)) {
+                LocalDateTime start = now().truncatedTo(ChronoUnit.MINUTES);
+                etDate.setText(DateInput.DATE.format(start));
+                cbTime.setChecked(true);
+                etTime.setText(DateInput.formatTime(start));
+            }
+            dialog.setTitle(editorTitle(existing, up));
+            tilDate.setHint(up ? R.string.countdown_start_date_hint : R.string.countdown_date_hint);
+            tilTime.setHint(up ? R.string.countdown_start_time_hint : R.string.countdown_time_hint);
+            tilDate.setPlaceholderText(up ? DateInput.DATE.format(now())
+                    : getString(R.string.countdown_date_placeholder));
+            cbStart.setVisibility(up ? View.GONE : View.VISIBLE);
+            startFields.setVisibility(!up && cbStart.isChecked() ? View.VISIBLE : View.GONE);
+            tilDate.setError(null);
+            tilTime.setError(null);
+        };
+        modeToggle.check(countUp[0] ? R.id.mode_count_up : R.id.mode_countdown);
+        applyMode.run();
+        modeToggle.addOnButtonCheckedListener((group, id, checked) -> {
+            if (!checked) {
+                return;
+            }
+            countUp[0] = id == R.id.mode_count_up;
+            applyMode.run();
+        });
 
         // Validate before closing: the dialog stays open while input is wrong.
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
@@ -296,7 +407,7 @@ public class CountdownFragment extends Fragment {
             tilTitle.setError(title.isEmpty() ? getString(R.string.countdown_title_missing) : null);
             tilDate.setError(date == null ? getString(R.string.countdown_date_invalid) : null);
             tilTime.setError(time == null ? getString(R.string.countdown_time_invalid) : null);
-            boolean startSet = cbStart.isChecked();
+            boolean startSet = !countUp[0] && cbStart.isChecked(); // a count-up has no separate start
             LocalDate startDate = startSet ? parseDateOrToday(etStartDate.getText()) : now().toLocalDate();
             LocalTime startTime = startSet ? DateInput.parseTime(etStartTime.getText()) : DateInput.DEFAULT_TIME;
             tilStartDate.setError(startDate == null ? getString(R.string.countdown_date_invalid) : null);
@@ -305,8 +416,27 @@ public class CountdownFragment extends Fragment {
                 return;
             }
             LocalDateTime target = LocalDateTime.of(date, time);
-            LocalDateTime created = LocalDateTime.of(startDate, startTime);
             LocalDateTime now = now();
+            long id = existing != null ? existing.getId() : store.newId();
+            if (countUp[0]) {
+                // Counts from the past or from now; noon today that is still to come means now.
+                if (target.isAfter(now)) {
+                    if (date.isAfter(now.toLocalDate())) {
+                        tilDate.setError(getString(R.string.countdown_start_in_future));
+                        return;
+                    } else if (timeSet) {
+                        tilTime.setError(getString(R.string.countdown_start_in_future));
+                        return;
+                    }
+                    target = now;
+                    timeSet = true;
+                }
+                store.save(new CountdownModel(id, title, target, target, timeSet, color[0], true));
+                reload();
+                dialog.dismiss();
+                return;
+            }
+            LocalDateTime created = LocalDateTime.of(startDate, startTime);
             if (created.isAfter(now)) {
                 boolean timeGiven = startSet && etStartTime.getText() != null
                         && !etStartTime.getText().toString().trim().isEmpty();
@@ -324,7 +454,6 @@ public class CountdownFragment extends Fragment {
                 tilStartDate.setError(getString(R.string.countdown_start_after_target));
                 return;
             }
-            long id = existing != null ? existing.getId() : store.newId();
             store.save(new CountdownModel(id, title, target, created, timeSet, color[0]));
             reload();
             dialog.dismiss();
@@ -347,6 +476,17 @@ public class CountdownFragment extends Fragment {
                 layout.setError(null);
             }
         });
+    }
+
+    private static int editorTitle(@Nullable CountdownModel existing, boolean countUp) {
+        if (countUp) {
+            return existing == null ? R.string.count_up_new : R.string.count_up_edit;
+        }
+        return existing == null ? R.string.countdown_new : R.string.countdown_edit;
+    }
+
+    private static boolean isEmpty(TextInputEditText field) {
+        return field.getText() == null || field.getText().toString().trim().isEmpty();
     }
 
     /** An empty date means today; returns null only for invalid input. */
@@ -444,7 +584,7 @@ public class CountdownFragment extends Fragment {
         LocalDateTime now = now();
         Bitmap picture = RecyclerViewCountdownAdapter.renderShareImage(context, countdown, now,
                 adapter.isCollapsed(countdown.getId()), dp(SHARE_WIDTH_DP));
-        boolean past = DateDiff.between(now, countdown.getTarget()).past;
+        boolean past = countdown.isCountUp() || DateDiff.between(now, countdown.getTarget()).past;
         String text = getString(R.string.countdown_share_text, countdown.getTitle(),
                 getString(past ? R.string.countdown_since : R.string.countdown_until,
                         RecyclerViewCountdownAdapter.formatTarget(countdown)));
@@ -519,7 +659,12 @@ public class CountdownFragment extends Fragment {
         picker.show(getChildFragmentManager(), "countdown_date");
     }
 
-    private void pickTime(TextInputEditText field) {
+    /**
+     * Opens on the clock dial; keyboard input is one tap away. Without the explicit mode a
+     * 24-hour picker opens in keyboard input. The seconds entered are kept.
+     */
+    @VisibleForTesting
+    MaterialTimePicker pickTime(TextInputEditText field) {
         LocalTime current = DateInput.parseTime(field.getText());
         if (current == null) {
             current = DateInput.DEFAULT_TIME;
@@ -527,11 +672,13 @@ public class CountdownFragment extends Fragment {
         final int second = current.getSecond();
         MaterialTimePicker picker = new MaterialTimePicker.Builder()
                 .setTimeFormat(TimeFormat.CLOCK_24H)
+                .setInputMode(MaterialTimePicker.INPUT_MODE_CLOCK)
                 .setHour(current.getHour())
                 .setMinute(current.getMinute())
                 .build();
         picker.addOnPositiveButtonClickListener(v -> field.setText(DateInput.formatTime(
                 LocalTime.of(picker.getHour(), picker.getMinute(), second))));
         picker.show(getChildFragmentManager(), "countdown_time");
+        return picker;
     }
 }

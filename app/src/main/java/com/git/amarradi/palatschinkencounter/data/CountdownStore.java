@@ -35,7 +35,7 @@ public final class CountdownStore {
         for (CountdownEntity e : dao.all()) {
             try {
                 result.add(new CountdownModel(e.id, e.title, LocalDateTime.parse(e.target),
-                        LocalDateTime.parse(e.created), e.timeSet, CountdownColor.of(e.color)));
+                        LocalDateTime.parse(e.created), e.timeSet, CountdownColor.of(e.color), e.countUp));
             } catch (DateTimeParseException ex) {
                 Log.w("CountdownStore", "Skipping countdown with invalid date", ex);
             }
@@ -52,6 +52,7 @@ public final class CountdownStore {
         e.created = DATE_TIME.format(countdown.getCreated());
         e.timeSet = countdown.isTimeSet();
         e.color = countdown.getColor().key;
+        e.countUp = countdown.isCountUp();
         dao.save(e);
         CountdownAlarms.schedule(context, countdown);
     }

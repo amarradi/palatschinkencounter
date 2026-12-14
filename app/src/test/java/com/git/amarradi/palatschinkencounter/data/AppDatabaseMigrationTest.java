@@ -97,7 +97,8 @@ public class AppDatabaseMigrationTest {
         assertEquals("Settings stay in the preferences", "darkmode",
                 prefs.getString(MainActivity.DESIGN_MODE, null));
 
-        assertEquals(2, version());
+        assertEquals(3, version());
+        assertFalse("Existing countdowns keep counting down", holiday.isCountUp() || pension.isCountUp());
         // The migrated table behaves like a new one: editing keeps the card collapsed.
         store.save(new CountdownModel(1, "Pension", pension.getTarget(), pension.getCreated(), false,
                 CountdownColor.TEAL));

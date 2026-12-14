@@ -18,8 +18,9 @@ abstract class CountdownDao {
 
     /** Changes everything but the collapsed state; returns the number of changed rows. */
     @Query("UPDATE countdowns SET title = :title, target = :target, created = :created, "
-            + "time_set = :timeSet, color = :color WHERE id = :id")
-    abstract int update(long id, String title, String target, String created, boolean timeSet, String color);
+            + "time_set = :timeSet, color = :color, count_up = :countUp WHERE id = :id")
+    abstract int update(long id, String title, String target, String created, boolean timeSet, String color,
+                        boolean countUp);
 
     @Insert
     abstract void insert(CountdownEntity countdown);
@@ -27,7 +28,7 @@ abstract class CountdownDao {
     /** Adds the countdown, or replaces the one with the same id; a collapsed card stays collapsed. */
     @Transaction
     void save(@NonNull CountdownEntity c) {
-        if (update(c.id, c.title, c.target, c.created, c.timeSet, c.color) == 0) {
+        if (update(c.id, c.title, c.target, c.created, c.timeSet, c.color, c.countUp) == 0) {
             insert(c);
         }
     }
