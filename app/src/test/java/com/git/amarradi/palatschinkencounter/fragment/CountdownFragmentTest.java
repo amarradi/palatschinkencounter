@@ -39,6 +39,7 @@ import com.google.android.material.navigation.NavigationView;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.android.material.timepicker.MaterialTimePicker;
 
 import org.junit.After;
 import org.junit.Before;
@@ -331,6 +332,23 @@ public class CountdownFragmentTest {
                 assertEquals(View.GONE, a.findViewById(R.id.countdown_empty).getVisibility());
                 assertEquals(a.getString(R.string.countdown_until, "01.01.2050"),
                         ((TextView) firstCard(a).findViewById(R.id.countdown_subtitle)).getText().toString());
+            });
+        }
+    }
+
+    @Test
+    public void timePicker_opensOnClockDial_atEnteredTime() {
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            s.onActivity(a -> {
+                AlertDialog editor = fragment(a).showEditor(null);
+                TextInputEditText time = editor.findViewById(R.id.et_time);
+                time.setText("8:30:15");
+
+                MaterialTimePicker picker = fragment(a).pickTime(time);
+                shadowOf(getMainLooper()).idle();
+                assertEquals(MaterialTimePicker.INPUT_MODE_CLOCK, picker.getInputMode());
+                assertEquals(8, picker.getHour());
+                assertEquals(30, picker.getMinute());
             });
         }
     }
