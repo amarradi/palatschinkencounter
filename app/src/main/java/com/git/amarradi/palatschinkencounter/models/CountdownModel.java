@@ -4,7 +4,10 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 
-/** A saved countdown: a title, the date/time it counts towards and when it started. */
+/**
+ * A saved countdown: a title, the date/time it counts towards and when it started. As a count-up
+ * it counts the time since its target instead.
+ */
 public class CountdownModel {
 
     private final long id;
@@ -13,15 +16,22 @@ public class CountdownModel {
     private final LocalDateTime created;
     private final boolean timeSet;
     private final CountdownColor color;
+    private final boolean countUp;
 
     public CountdownModel(long id, String title, LocalDateTime target, LocalDateTime created, boolean timeSet,
-                          CountdownColor color) {
+                          CountdownColor color, boolean countUp) {
         this.id = id;
         this.title = title;
         this.target = target;
         this.created = created;
         this.timeSet = timeSet;
         this.color = color;
+        this.countUp = countUp;
+    }
+
+    public CountdownModel(long id, String title, LocalDateTime target, LocalDateTime created, boolean timeSet,
+                          CountdownColor color) {
+        this(id, title, target, created, timeSet, color, false);
     }
 
     public CountdownModel(long id, String title, LocalDateTime target, LocalDateTime created, boolean timeSet) {
@@ -64,5 +74,13 @@ public class CountdownModel {
 
     public CountdownColor getColor() {
         return color;
+    }
+
+    /**
+     * A count-up runs from {@link #getTarget()}, its start, into the future and never ends: it
+     * has no progress and no notification.
+     */
+    public boolean isCountUp() {
+        return countUp;
     }
 }

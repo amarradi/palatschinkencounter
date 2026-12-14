@@ -162,9 +162,14 @@
     <string name="item_home">home</string>
     <string name="last_count_date">The last time I counted pancakes was on %1$s</string>
 
-    <string name="countdown_add">Countdown</string>
+    <string name="countdown_add">Counter</string>
     <string name="countdown_new">New countdown</string>
     <string name="countdown_edit">Edit countdown</string>
+    <string name="countdown_mode_countdown">Countdown</string>
+    <string name="countdown_mode_count_up">Count up</string>
+    <string name="count_up_new">New count-up</string>
+    <string name="countdown_add_close">Close</string>
+    <string name="count_up_edit">Edit count-up</string>
     <string name="countdown_title_hint">Title</string>
     <string name="countdown_date_hint">Date</string>
     <string name="countdown_time_hint">Time</string>

@@ -32,6 +32,10 @@ class CountdownEntity {
     @ColumnInfo(defaultValue = "")
     public String color = "";
 
+    /** Counts up from {@link #target} (its start) instead of down to it. */
+    @ColumnInfo(name = "count_up", defaultValue = "0")
+    public boolean countUp;
+
     /** The card is collapsed to two lines. */
     @ColumnInfo(defaultValue = "0")
     public boolean collapsed;

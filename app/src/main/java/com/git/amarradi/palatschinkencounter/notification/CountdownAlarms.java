@@ -42,12 +42,13 @@ public final class CountdownAlarms {
     private CountdownAlarms() {
     }
 
-    /** Sets the alarm for a countdown that is still ahead, and removes it for one that is already over. */
+    /** Sets the alarm for a countdown that is still ahead, and removes it for one that is over or counts up. */
     public static void schedule(Context context, CountdownModel countdown) {
         AlarmManager alarms = context.getSystemService(AlarmManager.class);
         PendingIntent intent = pendingIntent(context, countdown.getId());
         long at = countdown.getTarget().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
-        if (at <= System.currentTimeMillis()) {
+        // A count-up has nothing to wait for.
+        if (countdown.isCountUp() || at <= System.currentTimeMillis()) {
             alarms.cancel(intent);
             return;
         }
