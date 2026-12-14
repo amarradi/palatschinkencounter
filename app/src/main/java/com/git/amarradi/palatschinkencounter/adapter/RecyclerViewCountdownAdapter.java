@@ -178,15 +178,17 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
         holder.expand.setVisibility(View.GONE);
         // The progress indicator draws nothing outside a window, so the picture gets a plain bar.
         LinearProgressIndicator progress = holder.progress;
-        View bar = new View(context);
-        bar.setBackground(new ProgressBarDrawable(progress.getTrackColor(), progress.getIndicatorColor()[0],
-                (float) progress.getProgress() / progress.getMax()));
-        ViewGroup parent = (ViewGroup) progress.getParent();
-        LinearLayout.LayoutParams barParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, progress.getTrackThickness());
-        barParams.topMargin = ((ViewGroup.MarginLayoutParams) progress.getLayoutParams()).topMargin;
-        parent.addView(bar, parent.indexOfChild(progress), barParams);
-        progress.setVisibility(View.GONE);
+        if (progress.getVisibility() == View.VISIBLE) {
+            View bar = new View(context);
+            bar.setBackground(new ProgressBarDrawable(progress.getTrackColor(), progress.getIndicatorColor()[0],
+                    (float) progress.getProgress() / progress.getMax()));
+            ViewGroup parent = (ViewGroup) progress.getParent();
+            LinearLayout.LayoutParams barParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, progress.getTrackThickness());
+            barParams.topMargin = ((ViewGroup.MarginLayoutParams) progress.getLayoutParams()).topMargin;
+            parent.addView(bar, parent.indexOfChild(progress), barParams);
+            progress.setVisibility(View.GONE);
+        }
         frame.addView(card);
 
         TextView footer = new TextView(context);
@@ -260,8 +262,8 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
         final LinearProgressIndicator progress;
         final TextView status;
         final View years, months, weeks, days, hours, minutes, seconds;
-        /** Null until the first update, so the icon is only swapped when the state changes. */
-        private Boolean shownReached;
+        /** 0 until the first update, so the icon is only swapped when the state changes. */
+        private int shownIcon;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -375,7 +377,8 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
                 setTextIfChanged(subtitle, formatCompact(res, diff));
             } else {
                 setTextIfChanged(subtitle, res.getString(
-                        diff.past ? R.string.countdown_since : R.string.countdown_until, formatTarget(item)));
+                        diff.past || item.isCountUp() ? R.string.countdown_since : R.string.countdown_until,
+                        formatTarget(item)));
             }
             setUnit(years, R.plurals.countdown_unit_years, diff.years, false);
             setUnit(months, R.plurals.countdown_unit_months, diff.months, false);
@@ -394,20 +397,39 @@ public class RecyclerViewCountdownAdapter extends RecyclerView.Adapter<RecyclerV
             }
             dateUnits.setVisibility(leading ? View.GONE : View.VISIBLE);
 
+            if (item.isCountUp()) {
+                // Counts on and on: there is no progress to show.
+                setVisibilityIfChanged(progress, View.GONE);
+                setVisibilityIfChanged(status, View.GONE);
+                setIcon(R.drawable.outline_schedule_24);
+                return;
+            }
+            setVisibilityIfChanged(progress, View.VISIBLE);
+            setVisibilityIfChanged(status, isCollapsed() ? View.GONE : View.VISIBLE);
             double done = DateDiff.progress(item.getCreated(), item.getTarget(), now);
             int value = (int) Math.floor(done * progress.getMax());
             if (progress.getProgress() != value) {
                 progress.setProgressCompat(value, false);
             }
             boolean reached = done >= 1;
-            if (shownReached == null || shownReached != reached) {
-                shownReached = reached;
-                icon.setImageResource(reached ? R.drawable.outline_task_alt_24 : R.drawable.outline_hourglass_24);
-            }
+            setIcon(reached ? R.drawable.outline_task_alt_24 : R.drawable.outline_hourglass_24);
             setTextIfChanged(status, reached
                     ? res.getString(R.string.countdown_reached)
                     : res.getString(R.string.countdown_progress, formatPercent(done),
                             DATE_ONLY.format(item.getCreated())));
+        }
+
+        private void setIcon(int drawable) {
+            if (shownIcon != drawable) {
+                shownIcon = drawable;
+                icon.setImageResource(drawable);
+            }
+        }
+
+        private static void setVisibilityIfChanged(View view, int visibility) {
+            if (view.getVisibility() != visibility) {
+                view.setVisibility(visibility);
+            }
         }
 
         /**

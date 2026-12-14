@@ -18,13 +18,14 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
  *     is created ({@link LegacyPreferences});</li>
  *     <li>2.2.x kept the countdowns in a plain SQLite database of the same file name (version 1)
  *     and the counter in the shared preferences: {@link #migration1To2} rebuilds the table the
- *     way Room expects it and imports the counter.</li>
+ *     way Room expects it and imports the counter;</li>
+ *     <li>version 3 adds the count-up mode ({@link #MIGRATION_2_3}).</li>
  * </ul>
  * The old keys are removed from the shared preferences only once the database has been opened,
  * i.e. after the import has been committed. There is no destructive fallback: without a
  * migration, Room fails rather than deleting anything.
  */
-@Database(entities = {CountdownEntity.class, PancakeCounter.class}, version = 2)
+@Database(entities = {CountdownEntity.class, PancakeCounter.class}, version = 3)
 abstract class AppDatabase extends RoomDatabase {
 
     /** The file name of the former SQLite database, kept so that version 1 is migrated. */
@@ -53,7 +54,7 @@ abstract class AppDatabase extends RoomDatabase {
 
     private static AppDatabase build(Context app) {
         return Room.databaseBuilder(app, AppDatabase.class, NAME)
-                .addMigrations(migration1To2(app))
+                .addMigrations(migration1To2(app), MIGRATION_2_3)
                 .addCallback(new Callback() {
                     @Override
                     public void onCreate(@NonNull SupportSQLiteDatabase db) {
@@ -99,4 +100,12 @@ abstract class AppDatabase extends RoomDatabase {
         }
         };
     }
+
+    /** Counters that count up from a start; every existing one keeps counting down. */
+    static final Migration MIGRATION_2_3 = new Migration(2, 3) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE `countdowns` ADD COLUMN `count_up` INTEGER NOT NULL DEFAULT 0");
+        }
+    };
 }

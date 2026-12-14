@@ -147,9 +147,14 @@
     <string name="item_home">home</string>
     <string name="last_count_date">Ich habe zuletzt am %1$s Palatschinken gezählt.</string>
 
-    <string name="countdown_add">Countdown</string>
+    <string name="countdown_add">Zähler</string>
     <string name="countdown_new">Neuer Countdown</string>
     <string name="countdown_edit">Countdown bearbeiten</string>
+    <string name="countdown_mode_countdown">Countdown</string>
+    <string name="countdown_mode_count_up">Hochzähler</string>
+    <string name="count_up_new">Neuer Hochzähler</string>
+    <string name="countdown_add_close">Schließen</string>
+    <string name="count_up_edit">Hochzähler bearbeiten</string>
     <string name="countdown_title_hint">Titel</string>
     <string name="countdown_date_hint">Datum</string>
     <string name="countdown_time_hint">Uhrzeit</string>
