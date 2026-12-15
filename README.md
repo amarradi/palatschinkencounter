@@ -13,6 +13,13 @@
   <a href="https://play.google.com/store/apps/details?id=com.git.amarradi.palatschinkencounter"><img alt="Jetzt bei Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/de_badge_web_generic.png" height="80"></a>
 </p>
 
+<h3 align="center">📱 More apps by Marcus Radisch / Weitere Apps von Marcus Radisch</h3>
+
+<p align="center">
+  ➡️ <a href="https://play.google.com/store/search?q=pub%3AMarcus%20Radisch&c=apps">More apps by Marcus Radisch on Google Play</a><br>
+  ➡️ <a href="https://play.google.com/store/search?q=pub%3AMarcus%20Radisch&c=apps">Weitere Apps von Marcus Radisch bei Google Play</a>
+</p>
+
 <p align="center">
   <img alt="Version 2.4" src="https://img.shields.io/badge/version-2.4-7a5600">
   <img alt="Android 9+" src="https://img.shields.io/badge/Android-9%2B-3ddc84?logo=android&logoColor=white">
